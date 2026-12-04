@@ -438,7 +438,7 @@
     "applicationCategory": "SecurityApplication",
     "operatingSystem": "Linux, macOS, Windows",
     "url": "https://tollwire.github.io/tollwire/",
-    "softwareVersion": "0.1.6",
+    "softwareVersion": "0.2.0",
     "description": "A policy guardrail for AI coding agents. It checks file writes, shell commands and new dependencies before they run, blocks recognized violations, and keeps a hash-chained decision log. The plugin code runs locally and makes no network requests. Defense in depth: the guardrail is a hook, not a sandbox.",
     "license": "https://polyformproject.org/licenses/noncommercial/1.0.0/",
     "sameAs": [
@@ -479,7 +479,7 @@
     <div class="orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span></div>
     <div class="wrap">
       <div>
-        <span class="chip"><b>v0.1.6</b> early release · source-available</span>
+        <span class="chip"><b>v0.2.0</b> early release · source-available</span>
         <h1 class="title">Rules checked <em class="em">before</em> the agent acts.</h1>
         <p class="sub">TollWire checks file writes, shell commands and new dependencies <em>before</em> they run, and blocks recognized violations. Every decision lands in a hash-chained log.</p>
         <div class="cta-row">
@@ -739,15 +739,15 @@
         <p>Don’t take our word for it. Releases come with checksums and an SBOM, and you can compare the file you downloaded with the copy npm serves.</p>
       </div>
       <div class="trustgrid">
-        <div class="card"><h3>npm packages</h3><p><a href="https://www.npmjs.com/package/@tollwire/guardrail-plugin"><code>@tollwire/guardrail-plugin</code></a> and <a href="https://www.npmjs.com/package/@tollwire/evidence-mcp"><code>@tollwire/evidence-mcp</code></a>, version 0.1.6. No install scripts; <code>--ignore-scripts</code> is safe.</p></div>
+        <div class="card"><h3>npm packages</h3><p><a href="https://www.npmjs.com/package/@tollwire/guardrail-plugin"><code>@tollwire/guardrail-plugin</code></a> and <a href="https://www.npmjs.com/package/@tollwire/evidence-mcp"><code>@tollwire/evidence-mcp</code></a>, version 0.2.0. No install scripts; <code>--ignore-scripts</code> is safe.</p></div>
         <div class="card"><h3>GitHub releases</h3><p>Each <a href="https://github.com/TollWire/tollwire/releases">release</a> ships the <code>.tgz</code> packages, SPDX SBOMs and a <code>SHA256SUMS</code> file.</p></div>
         <div class="card"><h3>Read before you run</h3><p>A plugin runs code with your user privileges. Read <code>hooks/hooks.json</code> and <code>.mcp.json</code> first and pin the version. See the <a href="https://github.com/TollWire/tollwire#security-notes">security notes</a>.</p></div>
       </div>
       <div class="codeblk has-copy" id="verify"><button class="copy" type="button" data-copy="verify">Copy</button><span class="c"># in the directory with the downloaded release files</span>
 sha256sum --check --strict SHA256SUMS
 <span class="c"># compare with the copy npm serves</span>
-npm view @tollwire/guardrail-plugin@0.1.6 dist.integrity
-npm view @tollwire/evidence-mcp@0.1.6 dist.integrity</div>
+npm view @tollwire/guardrail-plugin@0.2.0 dist.integrity
+npm view @tollwire/evidence-mcp@0.2.0 dist.integrity</div>
       <p class="hint">The checksum check covers the file you downloaded, not the copy npm serves. The npm value must equal <code>sha512-</code> followed by the base64 SHA-512 of the checked <code>.tgz</code>; details in the README.</p>
     </div>
   </section>
