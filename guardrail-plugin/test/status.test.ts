@@ -325,3 +325,35 @@ describe("--record writes enforcement_status events", () => {
     expect(readFileSync(join(dir, readdirSync(dir)[0] as string), "utf8")).not.toContain(h.root);
   });
 });
+
+describe("bypass_guarded (#234)", () => {
+  const withManaged = (settings: unknown): Host => {
+    const h = host();
+    h.deps.managedDir = join(h.root, "managed");
+    put(join(h.root, "managed", "managed-settings.json"), settings);
+    return h;
+  };
+  it("true when both managed locks are present", () => {
+    const h = withManaged({ permissions: { disableBypassPermissionsMode: "disable" }, allowManagedHooksOnly: true });
+    expect(checkAgent("claude-code", h.deps).bypass_guarded).toBe(true);
+  });
+  it("false when a lock is missing", () => {
+    const h = withManaged({ permissions: { disableBypassPermissionsMode: "disable" } });
+    expect(checkAgent("claude-code", h.deps).bypass_guarded).toBe(false);
+  });
+  it("false when no managed settings exist", () => {
+    const h = host();
+    h.deps.managedDir = join(h.root, "empty");
+    expect(checkAgent("claude-code", h.deps).bypass_guarded).toBe(false);
+  });
+  it("combines the primary file and managed-settings.d", () => {
+    const h = withManaged({ permissions: { disableBypassPermissionsMode: "disable" } });
+    put(join(h.root, "managed", "managed-settings.d", "10-hooks.json"), { allowManagedHooksOnly: true });
+    expect(checkAgent("claude-code", h.deps).bypass_guarded).toBe(true);
+  });
+  it("null for agents without a managed bypass mechanism", () => {
+    const h = host();
+    expect(checkAgent("codex", h.deps).bypass_guarded).toBeNull();
+    expect(checkAgent("cursor", h.deps).bypass_guarded).toBeNull();
+  });
+});

@@ -29,6 +29,16 @@ function cell(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }
 
+/**
+ * Identity column: distinguishes a verified actor from a self-declared one, so a report reader can tell which
+ * entries carry an OS-verified identity. Entries written before the field existed are reported as unverified (legacy).
+ */
+function identityCell(entry: EvidenceEntry): string {
+  if (entry.actor_verified === true) return `verifiziert (${entry.identity_source ?? "os_uid"})`;
+  if (entry.identity_source === "self_declared") return "selbst deklariert";
+  return "unverifiziert (Altbestand)";
+}
+
 /** Markdown evidence report: integrity status, coverage per control, event list. */
 export function renderReport(entries: EvidenceEntry[], options: ReportOptions = {}, verification: Verification = verifyEntries(entries)): string {
   const bounds = rangeBounds(options);
@@ -78,9 +88,14 @@ export function renderReport(entries: EvidenceEntry[], options: ReportOptions = 
     ...denyLines,
     "## Ereignisse",
     "",
-    "| seq | Zeit (UTC) | Typ | Akteur | Zusammenfassung | Referenz |",
-    "|---|---|---|---|---|---|",
-    ...selected.map((e) => `| ${e.seq} | ${e.ts} | ${e.type} | ${cell(e.actor)} | ${cell(e.summary)} | ${cell(e.ref ?? "")} |`),
+    "| seq | Zeit (UTC) | Typ | Akteur | Identität | Zusammenfassung | Referenz |",
+    "|---|---|---|---|---|---|---|",
+    ...selected.map(
+      (e) =>
+        `| ${e.seq} | ${e.ts} | ${e.type} | ${cell(e.actor)} | ${identityCell(e)} | ${cell(e.summary)} | ${cell(e.ref ?? "")} |`
+    ),
+    "",
+    `> Spalte „Identität": „selbst deklariert" stammt aus der record_event-Eingabe und ist nicht gegen das Betriebssystem geprüft; „verifiziert" setzt ein vertrauenswürdiger Produzent (z. B. das Enterprise-Relay). „Altbestand" sind Einträge vor Einführung des Feldes.`,
     "",
   ];
   return lines.join("\n");

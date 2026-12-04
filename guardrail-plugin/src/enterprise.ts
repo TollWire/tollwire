@@ -240,6 +240,8 @@ const EnterprisePolicySchema = z.object({
   control: z.object({ enabled: z.boolean() }).optional(),
   /** Session taint. Absent: the bundled default decides. */
   taint: TaintSectionSchema.optional(),
+  /** Sandbox duty: with required=true every tool call outside a TollWire sandbox is denied. */
+  sandbox: z.object({ required: z.boolean() }).optional(),
 });
 
 const MatchSchema = z.union([
@@ -269,6 +271,7 @@ const LowerLayerSchema = z.object({
   tools: z.unknown().optional(),
   forwarding: z.unknown().optional(),
   control: z.unknown().optional(),
+  sandbox: z.unknown().optional(),
   /** Session taint: lower layers can only tighten (`mergeTaint`). */
   taint: TaintSectionSchema.optional(),
 });
@@ -319,6 +322,8 @@ export interface EnterprisePolicy {
   control: { enabled: boolean };
   /** Session taint; null if the enterprise policy has no section (then the bundled default applies). */
   taint: TaintPolicy | null;
+  /** Sandbox duty. Without the section: not required (existing installations keep working). */
+  sandbox: { required: boolean };
 }
 
 /** True if the tool may run under `policy`: always in `observe` mode, else only if named exactly or covered by `mcp__<server>__*`. */
@@ -366,6 +371,7 @@ export function parseEnterprisePolicy(text: string): EnterprisePolicy {
     uncheckedTools: { mode: raw.tools?.unchecked ?? "deny", allow: [...new Set([...BASE_UNCHECKED_ALLOW, ...(raw.tools?.allow ?? [])])] },
     control: { enabled: raw.control?.enabled === true },
     taint: raw.taint === undefined ? null : taintFromSection(raw.taint),
+    sandbox: { required: raw.sandbox?.required === true },
   };
 }
 
@@ -398,7 +404,7 @@ export function parseLowerLayer(text: string, level: LowerLayer["level"]): { lay
     }
     rules.push({ id: rule.id, match: rule.match as Match, reason: rule.reason });
   }
-  for (const key of ["logging", "humanSession", "project", "tools", "forwarding", "control"] as const) {
+  for (const key of ["logging", "humanSession", "project", "tools", "forwarding", "control", "sandbox"] as const) {
     if (raw[key] !== undefined) findings.push({ type: "policy_override_ignored", level, detail: `section '${key}' is only valid in the enterprise policy` });
   }
   const layer: LowerLayer = { level, protectedPaths: raw.protectedPaths, blockedCommands: rules };

@@ -555,10 +555,10 @@ describe("taint in enterprise mode: admin release file", () => {
   });
 });
 
-// --- Wazuh rules (tollgate-enterprise/wazuh/local_rules.xml) use the field names that the hook really writes --------------
+// --- Wazuh rules (tollgate-siem/wazuh/local_rules.xml) use the field names that the hook really writes --------------
 
 // The rules live in the enterprise package next to this one; where it is absent (published package) there is nothing to compare.
-const WAZUH_RULES = join(import.meta.dirname, "..", "..", "tollgate-enterprise", "wazuh", "local_rules.xml");
+const WAZUH_RULES = join(import.meta.dirname, "..", "..", "tollgate-siem", "wazuh", "local_rules.xml");
 
 describe("taint events and the shipped Wazuh rules", () => {
   it.skipIf(!existsSync(WAZUH_RULES))("every data.event.* field of a taint rule exists in a real event of that type", () => {

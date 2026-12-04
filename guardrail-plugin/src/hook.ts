@@ -4,6 +4,7 @@
 //; session and subagent events are recorded and never block.
 import { isAbsolute } from "node:path";
 import { z } from "zod";
+import { checkSandbox, type SandboxCheck, type SandboxInfo } from "./sandbox.js";
 import { checkAdminLocks, type LockLayer } from "./adminLocks.js";
 import { detailFor, formatBlock, shortCommand, shortPath, type BlockMessage } from "./blockMessage.js";
 import { detectEnterprise, LOCKS_FILE, projectDirProblem, resolvePolicy, uncheckedToolAllowed, type Resolution, type ResolveOptions } from "./enterprise.js";
@@ -52,6 +53,8 @@ export interface HookDeps {
   locks?: { path?: string; now?: () => number; uid?: number | null };
   /** Session taint: state and release directories (tests); production uses the defaults of `taintHook.ts`. */
   taint?: TaintDeps;
+  /** Sandbox attest check (tests); production reads /run/tollgate/sandbox.json (`sandbox.ts`). */
+  sandbox?: () => SandboxCheck;
   /**
    * The agent this hook call belongs to. Each adapter sets it from its own code (never from stdin or an environment variable
    * the agent could set); it goes into the `agent` member of the decision, result, session and taint events.
@@ -153,8 +156,20 @@ export function loggerFor(rt: Runtime, env: NodeJS.ProcessEnv, resolution: Resol
     policy: policyFields(resolution, signal, lockLayer),
     findings: resolution.ok ? resolution.findings : [],
     ...(deps.agent !== undefined ? { agent: deps.agent } : {}),
+    ...(sandboxOf(resolution, deps) ?? {}),
     ...(deps.dryRun === true ? { dryRun: true } : {}),
   });
+}
+
+/** The sandbox of this process for the events (enterprise mode only); a failing check just leaves the member out. */
+function sandboxOf(resolution: Resolution, deps: HookDeps): { sandbox: SandboxInfo } | null {
+  if (!resolution.ok || resolution.enterprise === null) return null;
+  try {
+    const r = (deps.sandbox ?? checkSandbox)();
+    return r.ok ? { sandbox: r.info } : null;
+  } catch {
+    return null;
+  }
 }
 
 function summarize(result: LogResult): string | undefined {
@@ -319,6 +334,23 @@ export function runHook(stdin: string, env: NodeJS.ProcessEnv, cwd: string, deps
       }
     } catch {
       return failClosed();
+    }
+  }
+
+  // Sandbox duty: with `sandbox.required` in the enterprise policy every tool call outside a TollWire sandbox is denied,
+  // checked or not, human session or not (like the admin locks). Any failure of the check denies as well (fail closed).
+  if (enterprise !== null && enterprise.policy.sandbox.required) {
+    let check: SandboxCheck;
+    try {
+      check = (deps.sandbox ?? checkSandbox)();
+    } catch {
+      check = { ok: false, reason: "the sandbox state could not be evaluated" };
+    }
+    if (!check.ok) {
+      const reason = `the enterprise policy requires the TollWire sandbox: ${check.reason}.`;
+      const denied: Detailed = { allowed: false, reason, kind: "sandbox_required", ruleId: null };
+      const result = finish(denied, {}, false, formatBlock({ kind: "sandbox_required", ruleId: null, detail: reason }));
+      return !checked && result.code === BLOCK_EXIT_CODE ? { ...result, code: UNCHECKED_DENY_EXIT_CODE } : result;
     }
   }
 

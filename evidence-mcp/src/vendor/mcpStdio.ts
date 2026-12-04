@@ -369,7 +369,17 @@ export function serveStdio(server: McpStdioServer, options: StdioOptions = {}): 
             if (held) {
               const rest = held;
               held = undefined;
-              onData(rest);
+              // Replaying held input must never reject the queue chain (would deadlock the
+              // paused input, #133). On an unexpected throw, fail closed and end the session.
+              try {
+                onData(rest);
+              } catch (err) {
+                diagnostics.write(
+                  `mcp: replaying held input failed, closing the session: ${err instanceof Error ? err.message : String(err)}\n`
+                );
+                stop("closed");
+                return;
+              }
             }
             if (!held && pending < maxPending) {
               if (ended) finish();
@@ -382,6 +392,13 @@ export function serveStdio(server: McpStdioServer, options: StdioOptions = {}): 
     const onData = (chunk: Buffer | string): void => {
       if (stopped || outcome !== "end") return;
       const data = typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk;
+      // Ordering guard (#133): while a held remainder is pending the input is paused, so no
+      // `data` event is expected. Should one still arrive, append it in order instead of
+      // interleaving ahead of the held bytes. The held-replay clears `held` before re-entry.
+      if (held) {
+        held = Buffer.concat([held, data]);
+        return;
+      }
       let start = 0;
       for (let nl = data.indexOf(0x0a, start); nl !== -1; nl = data.indexOf(0x0a, start)) {
         if (pending >= maxPending) {

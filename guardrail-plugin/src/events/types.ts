@@ -23,7 +23,7 @@ export type EventType = (typeof EVENT_TYPES)[number];
 export const RULE_KINDS = [
   "none", "path_unresolvable", "outside_project", "protected_path", "active_policy", "hardlink_alias", "parse_error", "blocked_command",
   "write_target", "dependency_unverifiable", "dependency", "invalid_input", "size_limit", "policy_error", "internal_error",
-  "log_write_error", "enterprise_unsupported_platform", "unchecked_tool", "admin_lock", "lock_error", "taint", "project_dir",
+  "log_write_error", "enterprise_unsupported_platform", "unchecked_tool", "admin_lock", "lock_error", "taint", "project_dir", "sandbox_required",
   "credential_read",
 ] as const;
 export type RuleKind = (typeof RULE_KINDS)[number];
@@ -86,6 +86,8 @@ export interface Draft {
   claude?: ClaudeFields;
   /** Agent that triggered the event. Set by the adapter of the agent, never read from stdin or the environment. */
   agent?: { name: AgentName };
+  /** TollWire sandbox of the process (valid attest). Enterprise mode only; absent outside a sandbox. */
+  sandbox?: { provider: "podman"; profile: "standard" | "strict"; session: string };
   tool?: ToolFields;
   redactions?: number;
   decision?: DecisionFields;

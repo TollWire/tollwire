@@ -43,6 +43,7 @@ const FIX: Readonly<Record<RuleKind, string>> = {
   lock_error: "the administrator lock state is unusable - contact your administrator.",
   project_dir: "start Claude Code in a project folder, not in the home directory or above it.",
   credential_read: "credential stores in the home directory are not readable for agents - do not try another way to read them; ask a human if access is required.",
+  sandbox_required: "the administrator requires agents to run in the TollWire sandbox - start the agent with 'tollgate-sandbox run -- <agent>' in a project folder; do not try another way.",
   taint: "this session read untrusted content, so network, push and secret access are reduced - a human lifts this with 'tollgate-taint release' in their own terminal (enterprise: the administrator); do not try to work around it.",
 };
 

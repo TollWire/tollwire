@@ -19,6 +19,7 @@ the relay, sender, heartbeat and monitor are reserved names only and are not pro
 | `host.name`, `host.os` | string | host name; `linux`, `macos`, `windows` or the raw platform name |
 | `user.name`, `user.id` | string | operating-system user (`getpwuid`); `id` is the numeric uid (`"-1"` on Windows) |
 | `agent.name` | string | coding agent that triggered the event: `claude-code`, `codex`, `copilot`, `grok`, `cursor` or `unknown`. Optional and additive: set by the adapter of the agent in code (never from the hook input or the environment), present in `decision`, `tool_result`, `session_*`, `subagent_*`, `taint_*`, `suppressed` and `enforcement_status`. Events written by older versions have no `agent`; readers treat that as `unknown`. The member is part of the hashed content of the events that carry it |
+| `sandbox.provider`, `sandbox.profile`, `sandbox.session` | string | the TollWire sandbox the hook ran in (`podman`; `standard` or `strict`; 12 hex digits), from a valid attest `/run/tollgate/sandbox.json`. Enterprise mode only, optional and additive like `agent`; absent outside a sandbox. Part of the hashed content of the events that carry it |
 | `claude.session_id` | string | `^[A-Za-z0-9_.:-]{1,128}$`, else `"<invalid>"` |
 | `claude.tool_use_id` | string or null | same rule |
 | `claude.agent_id`, `claude.agent_type` | string or null | at most 128 characters, else `"<invalid>"` |
@@ -275,6 +276,7 @@ state in `~/.local/state/tollgate/` (S).
 | `admin_lock` | an administrator lock applies: user, session, tool or emergency stop; `rule_id` is the id of the lock. Applies to every tool, checked or not; `TOLLGATE_HUMAN_SESSION` does not lift it. The reason of the administrator is never in the event |
 | `taint` | session taint, mode `enforce`: the session read untrusted content and the call is network egress, `git push`, access to secrets or credential files, or the release command (`rule_id` `taint.network`, `taint.git_push`, `taint.secrets`, `taint.release_cli`, `taint.nested_agent`); or the taint state could not be evaluated or recorded (`taint.state`, fail closed). Applies only to calls that the policy and the tool allowlist allow; a policy deny keeps its own kind |
 | `lock_error` | `control.enabled` is set and the lock file is missing, unsafe (link, owner other than root, group/world write, hard link, over 64 KiB) or invalid: every tool call is denied (fail closed). `rule_id` is null |
+| `sandbox_required` | the enterprise policy sets `sandbox.required` and the hook does not run inside a TollWire sandbox (no valid attest `/run/tollgate/sandbox.json` whose mount point has the per-mount option `ro` in `/proc/self/mountinfo`, inside a podman container `/run/.containerenv`): every tool is denied, checked or not, also in a human session (fail closed). `rule_id` is null |
 
 ## Verification
 

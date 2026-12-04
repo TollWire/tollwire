@@ -1,5 +1,6 @@
 // Decision logger: turns evaluated hook calls into events, applies the settings and handles write errors
 //.
+import type { SandboxInfo } from "../sandbox.js";
 import { canonicalJson, sha256Hex } from "../vendor/hashchain.js";
 import { commandFields } from "./event.js";
 import { EventWriteError } from "./fsutil.js";
@@ -28,6 +29,8 @@ export interface LogContext {
   findings: PolicyFinding[];
   /** Agent of the adapter that runs this hook; omitted for events of tools that are not an agent hook. */
   agent?: AgentName;
+  /** TollWire sandbox of this process (valid attest); omitted outside a sandbox. */
+  sandbox?: SandboxInfo;
   /** Nothing is written (the self-test of `tollgate-guard-status` evaluates a known deny case without a log entry). */
   dryRun?: boolean;
 }
@@ -83,6 +86,8 @@ export interface EnforcementRecord {
     fail_closed: boolean | null;
     self_test: string;
     config_source: string | null;
+    /** The host centrally locks the bypass escape hatch for this agent; null = no managed mechanism. */
+    bypass_guarded: boolean | null;
     human_session: boolean;
   };
 }
@@ -128,8 +133,11 @@ export class EventLogger {
   // --- helpers --------------------------------------------------------------------------------------------------
 
   /** The `agent` member of the drafts that belong to a tool call, session or taint change (nothing if no adapter named itself). */
-  private agentPart(): { agent?: { name: AgentName } } {
-    return this.ctx.agent === undefined ? {} : { agent: { name: this.ctx.agent } };
+  private agentPart(): { agent?: { name: AgentName }; sandbox?: SandboxInfo } {
+    return {
+      ...(this.ctx.agent === undefined ? {} : { agent: { name: this.ctx.agent } }),
+      ...(this.ctx.sandbox === undefined ? {} : { sandbox: { ...this.ctx.sandbox } }),
+    };
   }
 
   private fail(settings: LogSettings, error: unknown): LogResult {

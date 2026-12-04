@@ -52,11 +52,25 @@ export const EventInputSchema = z.object({
 });
 export type EventInput = z.infer<typeof EventInputSchema>;
 
+/**
+ * How the `actor` on an entry was established.
+ * - `self_declared`: taken verbatim from the record_event input; the MCP server cannot verify it.
+ * - `os_uid`: verified against the operating system by a trusted producer (e.g. the enterprise relay via passwd).
+ */
+export type IdentitySource = "os_uid" | "self_declared";
+
 export interface EvidenceEntry extends EventInput {
   seq: number;
   ts: string;
   prev_hash: string;
   hash: string;
+  /**
+   * `true` only when a trusted producer verified the actor against the OS. The MCP path always records `false`.
+   * Absent on entries written before this field existed (treated as unverified); present entries are part of the hash.
+   */
+  actor_verified?: boolean;
+  /** Where the actor came from. Absent on entries written before this field existed. */
+  identity_source?: IdentitySource;
 }
 
 export function containsSecret(text: string): boolean {
@@ -72,6 +86,10 @@ const StoredEntrySchema = EventInputSchema.extend({
   ts: z.string().datetime(),
   prev_hash: z.string().regex(/^[0-9a-f]{64}$/),
   hash: z.string().regex(/^[0-9a-f]{64}$/),
+  // Optional and additive: entries written before these fields existed parse unchanged, and because canonicalJson
+  // omits undefined members their hash is unaffected. New entries carry both fields and include them in the hash.
+  actor_verified: z.boolean().optional(),
+  identity_source: z.enum(["os_uid", "self_declared"]).optional(),
 });
 
 export interface LogRead {
@@ -359,6 +377,12 @@ export interface AppendOptions {
   root?: string;
   /** Runs under the lock on the verified entries before the append; throw to refuse the event. */
   precondition?: (entries: readonly EvidenceEntry[]) => void;
+  /**
+   * Set only by a trusted producer that verified the actor against the OS (e.g. the enterprise relay).
+   * The MCP path (record_event) omits it, so events recorded through the tool are stamped self_declared / unverified.
+   * This is intentionally NOT part of the record_event tool input: self-declared callers must not be able to claim verification.
+   */
+  identity?: { verified: boolean; source: IdentitySource };
 }
 
 export function appendEntry(path: string, input: EventInput, now: Date = new Date(), options: AppendOptions = {}): EvidenceEntry {
@@ -385,7 +409,15 @@ export function appendEntry(path: string, input: EventInput, now: Date = new Dat
     const existing = read.entries;
     options.precondition?.(existing);
     const last = existing.at(-1);
-    const base = { ...parsed, seq: (last?.seq ?? 0) + 1, ts: now.toISOString(), prev_hash: last?.hash ?? GENESIS_HASH };
+    const base = {
+      ...parsed,
+      seq: (last?.seq ?? 0) + 1,
+      ts: now.toISOString(),
+      prev_hash: last?.hash ?? GENESIS_HASH,
+      // Stamped on every new entry. Defaults to self_declared/unverified; a trusted producer sets options.identity.
+      actor_verified: options.identity?.verified ?? false,
+      identity_source: options.identity?.source ?? "self_declared",
+    };
     const entry: EvidenceEntry = { ...base, hash: entryHash(base) };
     const separator = content.length > 0 && !content.endsWith("\n") ? "\n" : "";
     appendPrivate(file, `${separator}${JSON.stringify(entry)}\n`);

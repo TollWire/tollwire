@@ -384,7 +384,7 @@ describe("tool_result (T21, PostToolUse)", () => {
     expect(before).toBe(600);
     s.run(post("Bash", { command: "ls" }, {}));
     expect(results(s)).toHaveLength(600);
-  });
+  }, 30_000); // 600 hook invocations (= flood rateLimit); slow on the self-hosted WSL runner under load (#103)
 
   it("the log stays valid: a tool_result event is chained like any other", () => {
     const s = setup();

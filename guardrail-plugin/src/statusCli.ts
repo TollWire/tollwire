@@ -90,6 +90,7 @@ export function recordToLog(report: StatusReport, rt: Runtime, env: NodeJS.Proce
         fail_closed: a.fail_closed,
         self_test: a.self_test,
         config_source: a.config_source,
+        bypass_guarded: a.bypass_guarded,
         human_session: env.TOLLGATE_HUMAN_SESSION === "1",
       },
     });

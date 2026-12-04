@@ -1,6 +1,6 @@
 {
   "name": "@tollwire/evidence-mcp",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "mcpName": "io.github.TollWire/evidence-mcp",
   "description": "MCP server that records agent changes, scans and approvals as a tamper-evident hash chain with a draft ISO 27001/NIS2 control mapping.",
   "license": "PolyForm-Noncommercial-1.0.0",
@@ -59,8 +59,9 @@
     "vitest": "5.0.3"
   },
   "overrides": {
-    "minimatch": "^11.0.1",
+    "minimatch": "11.0.8",
     "@hono/node-server": "2.1.6",
-    "hono": "4.13.16"
+    "hono": "4.13.16",
+    "cross-spawn": "7.1.0"
   }
 }

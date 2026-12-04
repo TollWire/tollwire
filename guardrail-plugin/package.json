@@ -1,6 +1,6 @@
 {
   "name": "@tollwire/guardrail-plugin",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "description": "Guardrail plugin for coding agents: enforces protected paths, blocked commands and a dependency allowlist via hooks and MCP.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
@@ -68,8 +68,9 @@
     "vitest": "5.0.3"
   },
   "overrides": {
-    "minimatch": "^11.0.1",
+    "minimatch": "11.0.8",
     "@hono/node-server": "2.1.6",
-    "hono": "4.13.16"
+    "hono": "4.13.16",
+    "cross-spawn": "7.1.0"
   }
 }

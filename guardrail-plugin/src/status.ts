@@ -36,6 +36,13 @@ export interface AgentReport {
   self_test: SelfTest;
   /** Where the registration was found, relative (`~/...`, `project:...`, `managed:...`); never an absolute path. */
   config_source: string | null;
+  /**
+   * Whether the host centrally prevents a hook bypass for this agent through managed settings
+   * (Claude Code: `disableBypassPermissionsMode:"disable"` + `allowManagedHooksOnly:true`).
+   * `false` = a bypass is possible (lock absent); `null` = no managed bypass mechanism for this agent
+   * (Codex requirements.toml is a follow-up; Copilot/Grok/Cursor have none).
+   */
+  bypass_guarded: boolean | null;
 }
 
 export interface StatusReport {
@@ -52,6 +59,8 @@ export interface StatusDeps {
   env: NodeJS.ProcessEnv;
   /** Optional project directory whose agent configuration is checked in addition to the user files. */
   projectDir?: string | undefined;
+  /** Override for the managed-settings directory (default: the platform path). For tests. */
+  managedDir?: string | undefined;
   now: () => Date;
   /** Known deny case through the adapter of the agent; true = denied as expected. */
   selfTest: (agent: StatusAgent) => boolean;
@@ -300,12 +309,43 @@ function hookRegistration(agent: StatusAgent, d: StatusDeps): Registration {
   return reg;
 }
 
+/** The managed-settings file and its `.d` directory (overridable via `d.managedDir` for tests). */
+function managedBase(d: StatusDeps): { file: string; dir: string } {
+  if (d.managedDir !== undefined) return { file: join(d.managedDir, "managed-settings.json"), dir: d.managedDir };
+  const file = managedSettingsPath(d.platform);
+  return { file, dir: file.replace(/[\\/][^\\/]*$/, "") };
+}
+
+/**
+ * Whether the host centrally locks the bypass escape hatch for this agent.
+ * Claude Code: both managed locks must be present — `permissions.disableBypassPermissionsMode:"disable"`
+ * AND `allowManagedHooksOnly:true` (code.claude.com/docs/en/managed-settings.md). Only the managed scope can lock;
+ * user/project settings cannot. Codex has a `requirements.toml` lock (follow-up); the others have no mechanism.
+ */
+function claudeBypassGuarded(d: StatusDeps): boolean {
+  const mb = managedBase(d);
+  let disableBypass = false;
+  let managedHooksOnly = false;
+  for (const path of [mb.file, ...jsonFilesIn(join(mb.dir, "managed-settings.d"))]) {
+    const read = readJson(path);
+    if (read.value === null) continue;
+    if (asRecord(read.value.permissions)?.disableBypassPermissionsMode === "disable") disableBypass = true;
+    if (read.value.allowManagedHooksOnly === true) managedHooksOnly = true;
+  }
+  return disableBypass && managedHooksOnly;
+}
+
+function bypassGuarded(agent: StatusAgent, d: StatusDeps): boolean | null {
+  return agent === "claude-code" ? claudeBypassGuarded(d) : null;
+}
+
 /** Claude Code: the plugin (enabled in a settings file and installed) or a direct hook entry in the settings. */
 function claudeRegistration(d: StatusDeps): Registration {
   const reg = hookRegistration("claude-code", d);
+  const mb = managedBase(d);
   const files: Source[] = [
-    { path: managedSettingsPath(d.platform), label: "managed:managed-settings.json" },
-    ...jsonFilesIn(join(managedSettingsPath(d.platform).replace(/[\\/][^\\/]*$/, ""), "managed-settings.d")).map((p) => ({ path: p, label: `managed:${p.split(/[\\/]/).pop()}` })),
+    { path: mb.file, label: "managed:managed-settings.json" },
+    ...jsonFilesIn(join(mb.dir, "managed-settings.d")).map((p) => ({ path: p, label: `managed:${p.split(/[\\/]/).pop()}` })),
     { path: join(d.home, ".claude", "settings.json"), label: "~/.claude/settings.json" },
     ...(d.projectDir !== undefined
       ? [
@@ -380,7 +420,7 @@ const FAIL_OPEN: Readonly<Partial<Record<StatusAgent, string>>> = {
 
 export function checkAgent(agent: StatusAgent, d: StatusDeps): AgentReport {
   const reg = agent === "claude-code" ? claudeRegistration(d) : hookRegistration(agent, d);
-  const base = { agent, hook_registered: reg.registered, target_exists: reg.target, config_source: reg.source };
+  const base = { agent, hook_registered: reg.registered, target_exists: reg.target, config_source: reg.source, bypass_guarded: bypassGuarded(agent, d) };
   if (!reg.registered) {
     if (!reg.unreadable && !agentPresent(agent, d)) {
       return { ...base, status: "NOT_INSTALLED", reason: "agent_not_found", fail_closed: null, self_test: "skipped" };

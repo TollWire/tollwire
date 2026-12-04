@@ -436,6 +436,11 @@ describe("deep nesting", () => {
     expect(await s.handleLine(nested(MAX_JSON_DEPTH - 2))).toEqual({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } });
     const inString = JSON.stringify(req("tools/call", { name: "echo", arguments: { value: "[[[[" + "\\\"" } }));
     expect((await s.handleLine(inString.replace('"[[[[', '"' + "[".repeat(5000))))?.result).toMatchObject({ isError: true });
+    // A trailing escaped backslash must not swallow the closing quote in the pre-parse string scan (#133):
+    // the line parses as a normal request (echo then rejects value length > 10), never a depth/parse error.
+    const trailingBackslash = await s.handleLine(JSON.stringify(req("tools/call", { name: "echo", arguments: { value: "x".repeat(20) + "\\" } }, 7)));
+    expect(trailingBackslash?.id).toBe(7);
+    expect(trailingBackslash?.result).toMatchObject({ isError: true });
   });
 
   it("a deep line in a stdio session does not end the session", async () => {
