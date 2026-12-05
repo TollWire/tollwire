@@ -375,6 +375,7 @@ Quelloffen einsehbar, aber kein Open Source: [PolyForm Noncommercial License 1.0
 
 ## Dokumentation
 
+- [Architektur (interaktiv)](https://tollwire.github.io/tollwire/architecture.html): eine anklickbare Übersicht der Vertrauenszonen, jede Kachel erklärt.
 - [Guardrail-Plugin](guardrail-plugin/README.md): was es prüft, Hook und Fail-closed-Verhalten, Entscheidungsprotokoll, Session-Taint, Policy, Grenzen (englisch).
 - [Ereignisschema des Entscheidungsprotokolls](guardrail-plugin/docs/events-v1.md): Felder, Hash-Kette, Prüfung (englisch).
 - [Evidence-MCP-Server](evidence-mcp/README.md): Tools, Speicherung, externe Anker, Grenzen (englisch).
