@@ -85,6 +85,17 @@ sequenceDiagram
 
 ## Architektur
 
+<p align="center">
+  <a href="https://tollwire.github.io/tollwire/architecture.html">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.png">
+      <img alt="KI-Agenten-Sicherheit und Governance-Architektur über vier Vertrauenszonen" src="assets/architecture-light.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+> **[Interaktive Architektur öffnen →](https://tollwire.github.io/tollwire/architecture.html)** — eine anklickbare Übersicht der Vertrauenszonen, jede Kachel erklärt.
+
 Die Komponenten der beiden Plugins und wie sie zusammenhängen. Jedes Plugin wird einzeln installiert.
 
 **Guardrail-Plugin** (`tollwire-guardrail`)
@@ -375,7 +386,6 @@ Quelloffen einsehbar, aber kein Open Source: [PolyForm Noncommercial License 1.0
 
 ## Dokumentation
 
-- [Architektur (interaktiv)](https://tollwire.github.io/tollwire/architecture.html): eine anklickbare Übersicht der Vertrauenszonen, jede Kachel erklärt.
 - [Guardrail-Plugin](guardrail-plugin/README.md): was es prüft, Hook und Fail-closed-Verhalten, Entscheidungsprotokoll, Session-Taint, Policy, Grenzen (englisch).
 - [Ereignisschema des Entscheidungsprotokolls](guardrail-plugin/docs/events-v1.md): Felder, Hash-Kette, Prüfung (englisch).
 - [Evidence-MCP-Server](evidence-mcp/README.md): Tools, Speicherung, externe Anker, Grenzen (englisch).

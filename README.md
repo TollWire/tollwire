@@ -83,6 +83,17 @@ sequenceDiagram
 
 ## Architecture
 
+<p align="center">
+  <a href="https://tollwire.github.io/tollwire/architecture.html">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.png">
+      <img alt="AI agent security and governance architecture across four trust zones" src="assets/architecture-light.png" width="100%">
+    </picture>
+  </a>
+</p>
+
+> **[Open the interactive architecture →](https://tollwire.github.io/tollwire/architecture.html)** — a click-through map of the trust zones, each tile explained.
+
 The components of the two plugins and how they connect. Each plugin is installed on its own.
 
 **Guardrail plugin** (`tollwire-guardrail`)
@@ -371,7 +382,6 @@ Source-available, not open source: [PolyForm Noncommercial License 1.0.0](LICENS
 
 ## Documentation
 
-- [Architecture (interactive)](https://tollwire.github.io/tollwire/architecture.html): a click-through map of the trust zones, each tile explained.
 - [Guardrail plugin](guardrail-plugin/README.md): what it checks, hook and fail-closed behavior, decision log, session taint, policy, limits.
 - [Decision log event schema](guardrail-plugin/docs/events-v1.md): fields, hash chain, verification.
 - [Evidence MCP server](evidence-mcp/README.md): tools, storage, external anchors, limits.
