@@ -56,6 +56,8 @@ To pin a release, use `/plugin marketplace add TollWire/tollwire#<tag>` or an ex
 
 Requirements: Node.js 22.12.0 or later and npm on your `PATH`. Tested with Claude Code 2.1.302 (guardrail plugin, 2026-10-30).
 
+Windows: the hook runs natively through a `cmd` launcher (`hooks.windows.json`) that does not search the current directory for programs and blocks the call if the launcher cannot start.
+
 Other coding agents: hook adapters since version 0.1.6 (`tollgate-guard-codex`, `tollgate-guard-copilot`, `tollgate-guard-grok`, `tollgate-guard-cursor`). Since version 0.1.7, `tollgate-guard-status` reports per agent whether the hook is registered and how it behaves when it fails.
 
 ## Enterprise edition
@@ -97,7 +99,7 @@ Pin the version you reviewed. Auto-update of third-party marketplaces is off by 
 - **Control mapping is a draft.** The mapping to ISO/IEC 27001:2022 Annex A and NIS2 Article 21(2) has not been audited and is not evidence of conformity with either standard.
 - **Versions.** Before 1.0, the interfaces of the community plugins may change incompatibly.
 - **macOS.** The enterprise mode for macOS is off in the shipped plugin (`MACOS_ENTERPRISE_ACCEPTED = false`).
-- **Not in the shipped package.** The ESE decision layer, and a sandbox with an external sandbox provider (Option A), are not part of the shipped enterprise package.
+- **Not in the shipped package.** The ESE decision layer and support for external sandbox providers (beyond the rootless Podman sandbox) are not part of the shipped enterprise package.
 - **Logs.** The community plugins write their decision log locally and can be switched off in your user configuration. Hook messages go to stderr.
 
 ## Uninstall

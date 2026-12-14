@@ -56,6 +56,8 @@ Zum Festlegen auf eine Version nutzen Sie `/plugin marketplace add TollWire/toll
 
 Voraussetzungen: Node.js 22.12.0 oder neuer sowie npm im `PATH`. Getestet mit Claude Code 2.1.302 (Guardrail-Plugin, 2026-10-30).
 
+Windows: Der Hook läuft nativ über einen `cmd`-Starter (`hooks.windows.json`), der das aktuelle Verzeichnis nicht nach Programmen durchsucht und den Aufruf blockiert, wenn der Starter nicht starten kann.
+
 Weitere Coding-Agenten: Hook-Adapter seit Version 0.1.6 (`tollgate-guard-codex`, `tollgate-guard-copilot`, `tollgate-guard-grok`, `tollgate-guard-cursor`). Seit Version 0.1.7 zeigt `tollgate-guard-status` je Agent, ob der Hook eingetragen ist und wie er bei einem Fehler reagiert.
 
 ## Enterprise-Edition
@@ -97,7 +99,7 @@ Legen Sie die Version fest, die Sie geprüft haben. Die automatische Aktualisier
 - **Die Zuordnung zu Kontrollen ist ein Entwurf.** Die Zuordnung zu ISO/IEC 27001:2022 Anhang A und NIS2 Artikel 21 Absatz 2 ist nicht geprüft und kein Nachweis für eine Übereinstimmung mit einem der beiden Standards.
 - **Versionen.** Vor Version 1.0 können sich die Schnittstellen der Community-Plugins inkompatibel ändern.
 - **macOS.** Der Unternehmensmodus für macOS ist im ausgelieferten Plugin ausgeschaltet (`MACOS_ENTERPRISE_ACCEPTED = false`).
-- **Nicht im ausgelieferten Paket.** Die Entscheidungsschicht ESE und eine Sandbox mit externem Sandbox-Anbieter (Option A) sind nicht Teil des ausgelieferten Enterprise-Pakets.
+- **Nicht im ausgelieferten Paket.** Die Entscheidungsschicht ESE und die Unterstützung externer Sandbox-Anbieter (über die rootlose Podman-Sandbox hinaus) sind nicht Teil des ausgelieferten Enterprise-Pakets.
 - **Protokolle.** Die Community-Plugins schreiben ihr Entscheidungsprotokoll lokal und lassen sich in der Benutzerkonfiguration abschalten. Meldungen des Hooks gehen an stderr.
 
 ## Deinstallation
