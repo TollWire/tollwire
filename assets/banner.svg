@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="TollWire — a policy enforcement layer for AI coding agents">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#475569" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="lens" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#075985"/>
+    </linearGradient>
+    <linearGradient id="handle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    /* Agent activity: small requests travel toward the gate at x=95. Most are allowed through (blue, continue
+       to x=1180); two per cycle are blocked at the gate (amber, stop and fade — same color as the gate bar). */
+    .req { animation-duration: 6s; animation-iteration-count: infinite; animation-timing-function: linear; animation-fill-mode: backwards; }
+    @keyframes pass { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(1085px); opacity: 0; } }
+    @keyframes blocked { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 28% { transform: translateX(95px); opacity: 1; } 40% { transform: translateX(95px); opacity: 0; } 100% { transform: translateX(95px); opacity: 0; } }
+    .r-pass { animation-name: pass; }
+    .r-blocked { animation-name: blocked; }
+
+    /* Logo heartbeat: a quick double-pulse ("lub-dub") on the gate bar, then a rest, on a 2.4s cycle. */
+    #gatebar { transform-origin: 16px 16px; animation: heartbeat 2.4s ease-in-out infinite; }
+    @keyframes heartbeat {
+      0%, 38%, 100% { transform: scaleY(1); }
+      8% { transform: scaleY(1.22); }
+      16% { transform: scaleY(1); }
+      24% { transform: scaleY(1.14); }
+      32% { transform: scaleY(1); }
+    }
+    /* The loupe (the "o" of TollWire) gently scans side to side, as if inspecting. */
+    @keyframes scan {
+      0%, 100% { transform: translate(339.7px,122.5px) rotate(-8deg) scale(1); }
+      50% { transform: translate(343.7px,122.5px) rotate(8deg) scale(1.08); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .req { animation: none; opacity: 0; }
+      #gatebar { animation: none; }
+      #loupe { animation: none; transform: translate(339.7px,122.5px); }
+    }
+  </style>
+
+  <rect width="1200" height="300" fill="url(#bg)"/>
+  <rect width="1200" height="300" fill="url(#grid)"/>
+  <rect x="0" y="292" width="1200" height="8" fill="#0ea5e9"/>
+
+  <!-- Agent activity: circles traveling toward and through the gate at x=95, y=103 (the wire's height) -->
+  <g>
+    <circle class="req r-pass" cx="15" cy="103" r="4" fill="#0ea5e9" style="animation-delay:0s"/>
+    <circle class="req r-pass" cx="15" cy="103" r="4" fill="#0ea5e9" style="animation-delay:1.1s"/>
+    <circle class="req r-blocked" cx="15" cy="103" r="4" fill="#b5830a" style="animation-delay:2.2s"/>
+    <circle class="req r-pass" cx="15" cy="103" r="4" fill="#0ea5e9" style="animation-delay:3.3s"/>
+    <circle class="req r-pass" cx="15" cy="103" r="4" fill="#0ea5e9" style="animation-delay:4.4s"/>
+    <circle class="req r-blocked" cx="15" cy="103" r="4" fill="#b5830a" style="animation-delay:5.2s"/>
+  </g>
+
+  <!-- TollWire logo mark, unchanged shape and color, scaled up; the gate bar pulses like a heartbeat -->
+  <g transform="translate(70,55) scale(3.4)">
+    <style>
+      .m { fill: #b5830a; }
+      @media (prefers-color-scheme: dark) { .m { fill: #e3b24d; } }
+    </style>
+    <rect class="m" x="2" y="14.7" width="10.4" height="2.6" rx="1.3"/>
+    <rect id="gatebar" class="m" x="14.2" y="5" width="3.6" height="22" rx="1.8"/>
+    <circle class="m" cx="22.2" cy="16" r="1.35" opacity=".5"/>
+    <circle class="m" cx="26" cy="16" r="1.35" opacity=".34"/>
+    <circle class="m" cx="29.8" cy="16" r="1.35" opacity=".2"/>
+  </g>
+
+  <!-- "TollWire" with the "o" omitted from the text run; an animated magnifying glass (the product checks
+       things) takes its place, sized and positioned to match where the "o" would sit (measured via canvas
+       text metrics against this exact font stack at this size). -->
+  <text x="270" y="140" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="700" fill="#1e293b">T</text>
+  <text x="358.7" y="140" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="700" fill="#1e293b">llWire</text>
+  <g id="loupe" style="transform-origin:0px 0px; animation: scan 2.4s ease-in-out infinite;">
+    <!-- Handle, drawn first so the rim's shadow sits over its top end -->
+    <line x1="12.5" y1="12.5" x2="25" y2="25" stroke="url(#handle)" stroke-width="7" stroke-linecap="round"/>
+    <!-- Glass lens: gradient fill for depth, a dark rim, and a small highlight for a glassy look -->
+    <circle r="16.5" fill="url(#lens)" stroke="url(#rim)" stroke-width="3.2"/>
+    <ellipse cx="-6" cy="-7" rx="5" ry="3" fill="#ffffff" opacity="0.6" transform="rotate(-30)"/>
+  </g>
+  <text x="272" y="185" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="25" fill="#475569">Policy enforcement and tamper-evident evidence for AI coding agents</text>
+
+  <g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#0369a1" font-weight="600">
+    <text x="272" y="230">Checks before a tool runs</text>
+    <text x="272" y="256">Hash-chained evidence log</text>
+    <text x="630" y="230">Enterprise sandbox, locks &amp; SIEM</text>
+    <text x="630" y="256">Local-first — no hosted service</text>
+  </g>
+</svg>

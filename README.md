@@ -5,40 +5,32 @@
 
 TollWire adds a policy enforcement layer to AI coding agents: it checks file writes, shell commands and new dependencies before they run, blocks detected violations, and keeps a tamper-evident log of reported changes, scans and approvals that you can use as evidence in audits. The code runs locally.
 
-German version: [README.de.md](README.de.md)
+<p align="center">
+  <img src="assets/banner.svg" alt="TollWire — a policy enforcement layer for AI coding agents" width="100%">
+</p>
 
-[What you get](#what-you-get) · [Community edition](#community-edition) · [Enterprise edition](#enterprise-edition) · [Quick start](#quick-start) · [Verify your download](#verify-your-download) · [Design principles and scope](#design-principles-and-scope)
+# TollWire
 
-## What you get
+[![npm: @tollwire/guardrail-plugin](https://img.shields.io/npm/v/@tollwire/guardrail-plugin?label=%40tollwire%2Fguardrail-plugin)](https://www.npmjs.com/package/@tollwire/guardrail-plugin)
+[![npm: @tollwire/evidence-mcp](https://img.shields.io/npm/v/@tollwire/evidence-mcp?label=%40tollwire%2Fevidence-mcp)](https://www.npmjs.com/package/@tollwire/evidence-mcp)
 
-- **Checks before a tool runs.** A PreToolUse hook checks file writes, shell commands and new dependencies in Claude Code. Recognized violations are blocked before they run.
-- **Evidence you can hand over.** A hash-chained log records changes, scans, reviews, approvals, deployments and incidents. You can verify the chain, store an external anchor and export a Markdown report.
-- **One decision engine for several agents.** Hook adapters for OpenAI Codex CLI, GitHub Copilot CLI, xAI Grok Build and Cursor Agent pass their pre-execution calls to the same policy (experimental).
-- **Enterprise edition for managed machines.** A root-owned policy that users and agents cannot change, a sandbox for agents on Linux, locks and an emergency stop, forwarding of decision events to your SIEM, and a monitor for administrators.
+TollWire adds a policy enforcement layer to AI coding agents: it checks file writes, shell commands and new dependencies before they run, blocks detected violations, and keeps a tamper-evident log of reported changes, scans and approvals that you can use as evidence in audits. The code runs locally.
 
-Everything runs on your machine. The community plugins make no network requests of their own.
+<p align="center">
+  <img src="assets/banner.svg" alt="TollWire — a policy enforcement layer for AI coding agents" width="100%">
+</p>
 
-## Community edition
+Free for non-commercial use — see [LICENSE](LICENSE). Everything runs on your machine — the community plugins make no network requests of their own.
 
-Two plugins for Claude Code, installable from the Claude Code plugin marketplace or from npm:
+**Linux · Windows · macOS** — the community plugins and the PreToolUse hook run on all three; see [Platforms](#platforms) for what's available where today.
 
-| Plugin | What it does |
-|---|---|
-| `tollwire-guardrail` | Blocks recognized writes to protected paths, dangerous shell commands and dependencies that are not on the allowlist, before the tool call runs. The same checks are available as MCP tools: `check_command`, `check_path`, `check_dependencies`, `describe_policy`. |
-| `tollwire-evidence` | MCP server for the evidence log: `record_event`, `list_events`, `verify_log`, `create_anchor`, `map_controls`, `export_report`. |
+[Quick start](#quick-start) · [What you get](#what-you-get) · [Community edition](#community-edition) · [Enterprise edition](#enterprise-edition) · [Verify your download](#verify-your-download) · [Design principles and limits](#design-principles-and-limits) · [FAQ](#faq) · [German version](README.de.md)
 
-![Hook output: write to .git/hooks/pre-commit blocked as a protected path](assets/screenshots/01-hook-protected-path.png)
-![Hook output: npm install left-pad blocked, dependency not on the allowlist](assets/screenshots/02-hook-dependency-not-allowed.png)
-![Hook output: write to /etc/demo-outside.txt blocked as outside the project directory](assets/screenshots/03-hook-outside-project.png)
+**Status legend used throughout:** `[Available]` shipped and evidenced · `[Available, acceptance pending]` implemented and tested, target-system acceptance still running · `[Available, limited]` implemented, with a stated limit · `[In repository, off by default]` implemented, disabled in the shipped state · `[Planned]` design only, not implemented yet.
 
-The screenshots show a temporary demo project with neutral demo data.
-
-![MCP session with the evidence server: three recorded events, chain check and the start of the German report](assets/screenshots/05-evidence-log-and-report.png)
-![Monitor user view: valid chain, two demo sessions and their allow and deny decisions](assets/screenshots/06-monitor-user-view.png)
+---
 
 ## Quick start
-
-Guardrail and evidence log as Claude Code plugins, three commands in Claude Code:
 
 ```text
 /plugin marketplace add TollWire/tollwire
@@ -46,63 +38,62 @@ Guardrail and evidence log as Claude Code plugins, three commands in Claude Code
 /plugin install tollwire-evidence@tollwire
 ```
 
-Each plugin installs on its own. To use only the evidence server, add it with one command in a shell:
+Each plugin installs on its own and bundles its own MCP server code — no separate npm package needed for the plugin path.
+
+![Hook output: write to .git/hooks/pre-commit blocked as a protected path](assets/screenshots/01-hook-protected-path.png)
+
+*(Demo project with neutral demo data. More screenshots: [dependency blocking](assets/screenshots/02-hook-dependency-not-allowed.png), [outside-project blocking](assets/screenshots/03-hook-outside-project.png), [evidence log](assets/screenshots/05-evidence-log-and-report.png), [monitor view](assets/screenshots/06-monitor-user-view.png).)*
+
+Standalone evidence server (outside Claude Code's plugin system):
 
 ```bash
 claude mcp add --scope user --transport stdio tollwire-evidence -- npx -y @tollwire/evidence-mcp
 ```
 
-To pin a release, use `/plugin marketplace add TollWire/tollwire#<tag>` or an exact version for `npx`, for example `npx -y @tollwire/evidence-mcp@<exact-version>`.
+> This standalone path needs the `@tollwire/evidence-mcp` npm package published. Check the badge at the top of this page first — if it shows no version, the package isn't published yet and this command will 404. The plugin install above has no such dependency.
 
-Requirements: Node.js 22.12.0 or later and npm on your `PATH`. Tested with Claude Code 2.1.302 (guardrail plugin, 2026-10-30).
+Requirements: Node.js ≥22.12.0, npm on `PATH`. Tested with Claude Code 2.1.302 (2026-10-30). Windows: the hook runs through a `cmd` launcher that blocks the call if it can't start.
 
-Windows: the hook runs natively through a `cmd` launcher (`hooks.windows.json`) that does not search the current directory for programs and blocks the call if the launcher cannot start.
+---
 
-Other coding agents: hook adapters since version 0.1.6 (`tollgate-guard-codex`, `tollgate-guard-copilot`, `tollgate-guard-grok`, `tollgate-guard-cursor`). Since version 0.1.7, `tollgate-guard-status` reports per agent whether the hook is registered and how it behaves when it fails.
+## What you get
 
-## Enterprise edition
+- **Checks before a tool runs.** A PreToolUse hook checks file writes, shell commands and new dependencies in Claude Code. `[Available, limited — heuristic, see Limits]`
+- **Evidence you can hand over.** A hash-chained log records changes, scans, reviews, approvals, deployments and incidents; verify the chain, store an external anchor, export a Markdown report. `[Available]`
+- **One decision engine for several coding agents.** Hook adapters for OpenAI Codex CLI, GitHub Copilot CLI, xAI Grok Build and Cursor Agent pass their pre-execution calls to the same policy. `[Available, experimental]`
+- **A deterministic decision engine beyond the hook.** The Execution Security Engine (ESE) is a second, independent decision layer — same action, evaluated again, fail-closed — built for the cases a single hook check can't fully cover. See [Execution Security Engine (ESE)](#execution-security-engine-ese) for what it does today and what's still ahead. `[In repository, off by default]`
+- **Enterprise edition for managed machines.** Root-owned policy, Linux sandbox, locks and emergency stop, SIEM forwarding, admin monitor, fleet distribution — see below for the exact status of each.
 
-The enterprise edition is a commercial package for administrators who manage machines. It is delivered as a built and signed package, not as source code.
+| Agent | Adapter | Status | On hook failure/timeout |
+|---|---|---|---|
+| Claude Code | native plugin hook | `[Available]`, tested w/ 2.1.302 | fail-closed for checked tools |
+| GitHub Copilot CLI | `tollgate-guard-copilot` | `[Available, experimental]` | adapter error → deny; timeout → allowed |
+| xAI Grok Build | `tollgate-guard-grok` | `[Available, experimental]` | adapter error → deny; crash → allowed |
+| Cursor Agent | `tollgate-guard-cursor` | `[Available, experimental]` | allowed unless `"failClosed": true` set |
+| OpenAI Codex CLI | `tollgate-guard-codex` | `[Available, experimental]` | not verified |
 
-- **Signed package.** Each release contains the package, a SHA-256 checksum file (`.sha256`) and an Ed25519 signature (`.sig`). The package contains compiled files, the installer, policy templates, services and documentation. Version 1.0.0.
-- **Root-owned policy.** Users and agents cannot change the enterprise policy. The enterprise mode fails closed: if a check cannot be made, the call is blocked.
-- **Sandbox (Linux).** The agent runs in a rootless Podman container. The agent container has no route to the outside; its only way out is an egress proxy. The proxy passes HTTPS connections only to hostnames on an allowlist and refuses all other requests. Two networks, one internal and one external, separate the agent from the proxy. A signed attestation tells the hook that it runs inside the sandbox. In sandbox-required mode, the hook blocks every call that runs outside it. Credentials are passed as a Podman secret for one session; containers, networks and the secret are removed when the session ends.
-- **Live test.** 17 of 17 checks passed on Ubuntu with Podman 4.9.3 (test record of 2026-11-26).
-- **Locks and emergency stop.** Administrators can lock a user or a tool and stop agent activity on the machine.
-- **Monitor.** A local, read-only view of the decision log on the loopback interface. Users see their own events; administrators use an admin view with its access logged.
-- **SIEM forwarding.** Decision events are forwarded to a SIEM, with an integration for Wazuh and forwarding to Splunk HTTP Event Collector.
-- **Fleet.** The installer prepares a managed Linux host and runs a system check. For macOS, a rollout through MDM (Jamf, Intune, Kandji) is documented.
+---
 
-Platforms: the Linux package includes the installer, sandbox, locks, emergency stop and monitor. The Windows and macOS packages provide the installer, the policy and the service building blocks for their platform. The macOS enterprise mode is switched off in the shipped plugin and is activated by a separate step (see [Design principles and scope](#design-principles-and-scope)).
+## Community edition
 
-For a request, see [LEGAL.md](LEGAL.md).
+Free for non-commercial use — see [LICENSE](LICENSE). Two Claude Code plugins, installable from the plugin marketplace or from npm:
 
-## Verify your download
+| Plugin | What it does | Status |
+|---|---|---|
+| `tollwire-guardrail` | Blocks recognized writes to protected paths, dangerous shell commands and dependencies not on the allowlist, before the tool call runs. Same checks as MCP tools: `check_command`, `check_path`, `check_dependencies`, `describe_policy`. | `[Available]` |
+| `tollwire-evidence` | MCP server for the evidence log: `record_event`, `list_events`, `verify_log`, `create_anchor`, `map_controls`, `export_report`. | `[Available]` |
 
-Before you install, check the file you downloaded:
+- Blocking protected paths (e.g. `.git/hooks/`, `.claude/`) — `[Available]`
+- Blocking dependencies outside the allowlist (e.g. `npm install`) — `[Available, limited — install commands only partially covered]`
+- Fail-closed on hook errors, for checked tools — `[Available]`
+- Decision log: hash-chained, redacted, switchable off — `[Available]`
+- Session taint (marks a session after an external/untrusted source) — `[Available, enforcement depends on policy]`
+- External anchor (`create_anchor`) — `[Available, anchor is manual — the tools don't sign it]`
+- Control mapping to ISO/IEC 27001:2022 Annex A and NIS2 Art. 21(2) — **draft, not audited, no conformity claim**
 
-```bash
-sha256sum --check --strict SHA256SUMS
-npm view @tollwire/<package>@<version> dist.integrity
-```
+Other coding agents: adapters since version 0.1.6 (`tollgate-guard-codex`, `-copilot`, `-grok`, `-cursor`) — experimental, tested against documented hook formats, not every agent version. Since 0.1.7, `tollgate-guard-status` reports per agent whether the hook is registered and how it behaves when it fails.
 
-The first command checks the file against the `SHA256SUMS` of the GitHub release. The second shows the integrity value npm serves; it must equal the `sha512-` value of your `.tgz` file. For the enterprise package, check the signature and the checksum before you install.
-
-Pin the version you reviewed. Auto-update of third-party marketplaces is off by default; keep it off unless you have reviewed the release.
-
-## Design principles and scope
-
-- **Defense in depth.** TollWire adds a policy layer and an evidence trail on top of your existing controls. On Linux, the sandbox adds containment for agents. TollWire is one layer of a broader setup.
-- **Shell commands are checked heuristically.** Script files (`bash x.sh`, `./x.sh`, `source x.sh`), Python modules (`python -m`), `make`, `npm run` and programs that write files themselves are not analyzed; such calls are allowed.
-- **The hook needs Claude Code to load it.** The plugin or the project settings must be active in the directory from which Claude Code starts.
-- **The evidence log detects changes.** It does not prevent them. External anchors protect the log up to the last anchor; entries after it are not covered. The `actor` value and `anchor` events are self-declared.
-- **Control mapping is a draft.** The mapping to ISO/IEC 27001:2022 Annex A and NIS2 Article 21(2) has not been audited and is not evidence of conformity with either standard.
-- **Versions.** Before 1.0, the interfaces of the community plugins may change incompatibly.
-- **macOS.** The enterprise mode for macOS is off in the shipped plugin (`MACOS_ENTERPRISE_ACCEPTED = false`).
-- **Not in the shipped package.** The ESE decision layer and support for external sandbox providers (beyond the rootless Podman sandbox) are not part of the shipped enterprise package.
-- **Logs.** The community plugins write their decision log locally and can be switched off in your user configuration. Hook messages go to stderr.
-
-## Uninstall
+### Uninstall
 
 ```bash
 claude plugin uninstall tollwire-guardrail@tollwire --scope user
@@ -110,25 +101,139 @@ claude plugin uninstall tollwire-evidence@tollwire --scope user
 claude plugin marketplace remove tollwire
 ```
 
-Use the scope you installed with. Uninstalling does not delete your evidence log (`.tollgate/evidence/` in the project) or your decision log in the user directories. Delete them yourself if you no longer need them.
+Uninstalling does not delete your evidence log (`.tollgate/evidence/`) or local decision log — remove them yourself if you no longer need them.
+
+---
+
+## Enterprise edition
+
+Commercial, license-protected package for administrators managing machines — delivered as a built and signed package, not source code. **Access is by request:** open an issue titled "Commercial license request" in [TollWire/tollwire](https://github.com/TollWire/tollwire) (see [LEGAL.md](LEGAL.md)) — describe your intended use in general terms, no confidential information; a license exists only once granted in writing.
+
+| Component | What it does | Status |
+|---|---|---|
+| Root-owned policy, managed mode, fail-closed | Users and agents cannot change it | `[Available, Linux]` |
+| Signed policy bundles (`tollgate-policy keygen/sign/verify`) | Ed25519-signed policy distribution | `[Available, Linux]` |
+| Signed, expiring license (Ed25519 anchor in the package) | On expiry, SIEM forwarding switches off today; more license gates planned | `[Available, Linux]` |
+| **Sandbox** (rootless Podman, egress-allowlist proxy, attestation) | Agent runs with no outside route except an allowlisted HTTPS proxy | `[Available, Linux]` — **17/17 live checks passed**, Ubuntu + Podman 4.9.3 (2026-11-26) |
+| OS-native "lite" sandbox (no container daemon) | Linux: bubblewrap. macOS: sandbox-exec/Seatbelt. Windows: Windows Sandbox (`.wsb`). Offline-first by design. | `[Available, Linux]`; **macOS/Windows: builder implemented, CLI/launch integration and live acceptance pending** |
+| Sandbox Option A (attach an existing execution sandbox via an open interface) | `tollgate-sandbox attach` | `[Planned]` — concept only, not implemented |
+| **Locks & emergency stop** (user, session, tool/MCP-server, kill-switch) | Acts at the hook level, not on already-running processes | `[Available, Linux]`, target-system acceptance pending. **Windows/macOS: design decided, no code yet.** |
+| **Central (fleet/MDM) emergency stop** | Signed, pull-based remote trigger; can only tighten an existing lock, never lift one remotely (structural guarantee) | `[Planned, core verification logic implemented]` — transport choice is an open decision |
+| **Monitor** | Local, read-only decision-log view on loopback; user vs. admin view (admin access logged) | `[Available]`, scope not fully cross-checked between sources |
+| **SIEM forwarding** | Relay + sender to one allowlisted HTTPS target, TLS, license-gated | `[Available, Linux]`, **live acceptance against a real SIEM pending** (#238) |
+| Output formats `tollgate.siem.v1`, ECS, OCSF 1.3.0, CEF | | `[Available, in code]`, SIEM-side acceptance pending, OCSF class choice provisional |
+| Splunk HTTP Event Collector transport | | `[In repository, off by default]`, live acceptance pending (#238) |
+| Microsoft Sentinel / Elastic / pull-API transports | | `[Planned]` |
+| **Fleet** | Signed policy bundles + MDM rollout docs for macOS (Jamf/Intune/Kandji) | `[Available, partial]` — host-side `apply`/`sync`/`status`/`rollback` and rollout rings `[Planned]` |
+| License gates for `admin_locks`, `monitor`, `fleet` | | `[Planned]` — specified, wiring outstanding |
+| **Execution Security Engine (ESE)** | Deterministic, fail-closed decision layer beyond the PreToolUse hook (phase 1: `decide()`; phase 2: enforcement modes `off`/`observe`/`enforce`) | `[In repository, off by default]` — wired for internal use only; integration into the customer package proposed, license feature exists |
+
+### Execution Security Engine (ESE)
+
+A second, independent decision layer, built on top of the hook rather than inside it. Where the PreToolUse hook makes one deterministic allow/deny call per tool invocation, the ESE re-evaluates the same action through its own classifier and policy merge — global rules deny first, a project can only tighten them further, never loosen them — and comes to a separate, equally deterministic, fail-closed verdict. It never replaces the guardrail hook and never depends on it being present; the two are architecturally independent by design, so a failure or gap in one cannot silently disable the other.
+
+- **Phase 1 — `decide()`.** A pure, synchronous decision function: `ALLOW | DENY | REQUIRE_APPROVAL | RESTRICT | INDETERMINATE | ERROR`, with a fixed, versioned reason-code catalog and a policy merge rule (global deny always wins, a project policy can only restrict further). Missing or untrusted context is never treated as safe.
+- **Phase 2 — enforcement modes.** `off` (default, no behavior change) → `observe` (shadow mode: records exactly one evidence event per decision, never blocks) → `enforce` (translates a block or hold-for-approval into a hard stop). Rollout is strictly staged in that order; `enforce` is never the starting mode.
+- **Where it stands today.** Wired as an additive hook in this project's own development environment since December 2026, running in `observe`-capable form but currently set to `off`. Not yet part of the customer-shipped enterprise package — its integration (license feature, packaging, a staged rollout default of `observe`, never `enforce` as a package default) is a proposed architecture decision, not yet implemented end to end.
+
+**Live proof.** Built and run against commit `e1a9100` of the development repository (`npm run build && npm run smoke` in `product/ese`) — not a simulated transcript, the actual bundled hook executed with real tool-call input:
+
+```
+$ npm run smoke
+PASS  exit=0 (want 0)  off + dangerous write never blocks
+PASS  exit=0 (want 0)  observe + dangerous write never blocks (evidence only)
+PASS  exit=2 (want 2)  enforce with defaults fails closed (untrusted context)
+PASS  exit=0 (want 0)  enforce + trusted + guardrail policy permits a benign read
+PASS  exit=2 (want 2)  enforce + trusted + guardrail policy blocks a rejected write
+smoke: all 5 cases passed.
+```
+
+Four direct invocations of the built `dist/ese-hook.mjs`, same binary, each piped a real tool call on stdin:
+
+```
+$ enforce mode, no trust context → fails closed
+TollGate ESE: blocked (INDETERMINATE_UNTRUSTED_CONTEXT; policy ese-default@1; action 582d3359-...).
+exit code: 2
+
+$ enforce mode, trusted + guardrail policy, benign read → ALLOW
+exit code: 0
+
+$ enforce mode, trusted, write to /etc/hosts → DENY
+TollGate ESE: blocked (DENY_GUARDRAIL_OUTSIDE_PROJECT; policy ese-default@1; action b03d05b9-...).
+exit code: 2
+
+$ observe mode, the same dangerous write → never blocks (shadow only)
+exit code: 0
+```
+
+This is reproducible by anyone with the repository: `cd product/ese && npm ci && npm run build && npm run smoke`.
+
+### Platforms
+
+| Platform | Status |
+|---|---|
+| **Linux** | `[Available]` — most complete platform; sandbox, locks, SIEM, monitor all tested here first |
+| **Windows** | Policy enforcement, event writer, service hosting implemented (`[Available, acceptance pending]`); non-blocking CI test run exists (`windows.yml`); full real-hardware acceptance outstanding. Locks/emergency stop: not yet implemented on this platform. |
+| **macOS** | Policy enforcement and service building blocks implemented (`[Available, acceptance pending]`); enterprise mode is switched **off** in the shipped plugin (`MACOS_ENTERPRISE_ACCEPTED = false`) until hardware acceptance completes. Locks/emergency stop: not yet implemented on this platform. |
+
+For a request, see [LEGAL.md](LEGAL.md).
+
+---
+
+## Verify your download
+
+```bash
+sha256sum --check --strict SHA256SUMS
+npm view @tollwire/<package>@<version> dist.integrity
+```
+
+The first command checks the file against the GitHub release's `SHA256SUMS`. The second must equal the `sha512-` value of your `.tgz`. For the enterprise package, check the Ed25519 signature and checksum before installing.
+
+Release-signing tooling for community artifacts exists (`pack-community.mjs`, `verify-artifact.mjs`) `[Available, tooling]`, but **the published signing key and fingerprint are not yet published** — until then, no community artifact carries a verifiable signature in practice.
+
+Pin the version you reviewed. Keep marketplace auto-update off unless you've reviewed the release.
+
+---
+
+## Design principles and limits
+
+- **Defense in depth, not a sandbox replacement.** On Linux, the enterprise sandbox adds real containment; everywhere else, TollWire is a policy + evidence layer on top of your existing controls.
+- **Shell checks are heuristic, by intent.** Script files (`bash x.sh`, `./x.sh`, `source x.sh`), modules (`python -m`), `make`, `npm run`, and self-writing programs are not analyzed — such calls are allowed.
+- **Inline interpreter code is checked against known APIs, not fully understood.** `python -c`, `node -e`, `perl`/`ruby -e`, `php -r` are scanned for known write/process APIs (list-based heuristic); unknown libraries or obfuscated constructs are not recognized.
+- **No kernel-level runtime containment outside the Linux sandbox.** Without it, there's no eBPF/seccomp- or Endpoint-Security-level control over what a started process does — true for every intent-based hook, not just TollWire, and documented as a permanent architectural limit (not a bug to be closed at the hook level).
+- **Running processes are unaffected.** Long shell commands, background jobs and already-started MCP servers keep running — including under locks and the enterprise emergency stop.
+- **The evidence log detects changes, it doesn't prevent them.** Protection holds up to the last external anchor; the `actor` field and anchor events are self-declared, never independently verified.
+- **Control mapping (ISO/IEC 27001:2022 Annex A, NIS2 Art. 21(2)) is a draft**, not audited, no conformity claim. No mapping exists yet for other regulatory frameworks such as BSI C5 or NIST AI RMF.
+- **macOS.** The enterprise mode for macOS is off in the shipped plugin (`MACOS_ENTERPRISE_ACCEPTED = false`).
+- **Interfaces may change incompatibly before 1.0.**
+
+## FAQ
+
+**Does TollWire send my code anywhere?** No. The community plugins make no network requests of their own. The enterprise edition's only network traffic is to the one allowlisted SIEM target you configure.
+
+**Does TollWire replace a sandbox?** No — on Linux the enterprise sandbox adds real containment; everywhere else TollWire is a policy and evidence layer on top of your existing controls, not a sandbox replacement.
+
+**Can I use this commercially?** The community edition is free for non-commercial use only — see [LICENSE](LICENSE). For commercial use, request the enterprise license — see [Enterprise edition](#enterprise-edition).
+
+**What's the difference between the plugin and the standalone MCP server?** The plugin install bundles its own code and has no npm dependency. The standalone `npx` path needs `@tollwire/evidence-mcp` published to npm — check the badge at the top before relying on it.
 
 ## Naming
 
-Messages shown to you use the name TollWire (`TollWire guardrail: …`). Some technical identifiers still carry the former name TollGate: environment variables (`TOLLGATE_*`), directories (`.tollgate/`, `/etc/tollgate/`), the event schema `tollgate.event.v1` and the MCP server names inside the plugins (`tollgate-guardrail`, `tollgate-evidence`). They keep working as documented.
+Visible messages use the name TollWire (`TollWire guardrail: …`). Some technical identifiers still carry the former name TollGate: env vars (`TOLLGATE_*`), directories (`.tollgate/`, `/etc/tollgate/`), the event schema `tollgate.event.v1`, and the MCP server names inside the plugins (`tollgate-guardrail`, `tollgate-evidence`). They keep working as documented.
 
 ## Contributing and security
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): issues and bug reports are welcome; pull requests from third parties are not accepted.
-- [SECURITY.md](SECURITY.md): report vulnerabilities privately, not as public issues.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — issues and bug reports welcome; third-party pull requests are not accepted.
+- [SECURITY.md](SECURITY.md) — report vulnerabilities privately, not as public issues.
 
 ## License
 
-See [LICENSE](LICENSE) and [LEGAL.md](LEGAL.md). The notice required by the license is in [NOTICE](NOTICE).
+[LICENSE](LICENSE) and [LEGAL.md](LEGAL.md); the license-required notice is in [NOTICE](NOTICE).
 
 ## Documentation
 
-- [Releases](https://github.com/TollWire/tollwire/releases): packages and `SHA256SUMS` for each version.
-- [npm: @tollwire/guardrail-plugin](https://www.npmjs.com/package/@tollwire/guardrail-plugin) and [npm: @tollwire/evidence-mcp](https://www.npmjs.com/package/@tollwire/evidence-mcp).
-- [Claude Code plugin security](https://code.claude.com/docs/en/plugins/security): what an installed plugin can execute.
-- [Architecture (interactive)](https://tollwire.github.io/tollwire/architecture.html).
+- [Releases](https://github.com/TollWire/tollwire/releases) — packages and `SHA256SUMS` per version.
+- [npm: @tollwire/guardrail-plugin](https://www.npmjs.com/package/@tollwire/guardrail-plugin) · [npm: @tollwire/evidence-mcp](https://www.npmjs.com/package/@tollwire/evidence-mcp)
+- [Claude Code plugin security](https://code.claude.com/docs/en/plugins/security) — what an installed plugin can execute.
+- [Architecture (interactive)](https://tollwire.github.io/tollwire/architecture.html)
 - [German version](README.de.md)
