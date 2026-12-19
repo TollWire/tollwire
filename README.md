@@ -16,9 +16,6 @@ TollWire adds a policy enforcement layer to AI coding agents: it checks file wri
 
 TollWire adds a policy enforcement layer to AI coding agents: it checks file writes, shell commands and new dependencies before they run, blocks detected violations, and keeps a tamper-evident log of reported changes, scans and approvals that you can use as evidence in audits. The code runs locally.
 
-<p align="center">
-  <img src="assets/banner.svg" alt="TollWire — a policy enforcement layer for AI coding agents" width="100%">
-</p>
 
 Free for non-commercial use — see [LICENSE](LICENSE). Everything runs on your machine — the community plugins make no network requests of their own.
 
