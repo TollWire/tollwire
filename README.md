@@ -1,6 +1,7 @@
 <p align="center">
   <img src="assets/logo-animated.svg" alt="TollWire: the agent-control emblem cycling through its three states — agent control active (cyan), human approval required (amber), execution blocked (red) — beside the TollWire wordmark." width="820">
 </p>
+
 # TollWire
 
 [![npm: @tollwire/guardrail-plugin](https://img.shields.io/npm/v/@tollwire/guardrail-plugin?label=%40tollwire%2Fguardrail-plugin)](https://www.npmjs.com/package/@tollwire/guardrail-plugin)
