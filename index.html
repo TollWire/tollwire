@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TollWire – Rules checked before the agent acts</title>
+<meta name="description" content="TollWire puts a checkpoint in front of every action of your AI coding agent and a tamper-evident record behind it. Community and enterprise editions.">
+<link rel="icon" href="logo.svg">
+<style>
+  /* Layout: full-width colour bands over an erased square grid with faint watermark logos; compact editorial hero, problem→solution, full feature matrix, benefit blocks. Sky-blue accent on white + stone-grey. */
+  :root{
+    --bg:#ECEEF1; --surface:#F8FAFC; --surface-2:#EEF1F6;
+    --fg:#191C21; --muted:#636974; --line:#CFD5DE;
+    --accent:#2E7BC4; --accent-strong:#245F99; --accent-ink:#FFFFFF;
+    --good:#2F7D55; --stop:#B4442F;
+    --font-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+    --font-serif:"Fraunces",Georgia,"Times New Roman",serif;
+    --font-body:"Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;
+    --maxw:1040px;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0F1319; --surface:#171C23; --surface-2:#1B212A;
+    --fg:#E8ECF2; --muted:#98A0AD; --line:#27303A;
+    --accent:#5BA8EC; --accent-strong:#80C1F5; --accent-ink:#071320;
+    --good:#7FBE94; --stop:#E29181; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0F1319; --surface:#171C23; --surface-2:#1B212A;
+    --fg:#E8ECF2; --muted:#98A0AD; --line:#27303A;
+    --accent:#5BA8EC; --accent-strong:#80C1F5; --accent-ink:#071320;
+    --good:#7FBE94; --stop:#E29181; color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  html.js .reveal{opacity:0;transform:translateY(18px)}
+  html.js .reveal.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+  @media (prefers-reduced-motion:reduce){html.js .reveal{opacity:1!important;transform:none!important}}
+
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:1.58;margin:0;-webkit-font-smoothing:antialiased}
+  /* erased square grid: grid lines, masked with soft patches rubbed out and edges faded */
+  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px);
+    background-size:38px 38px;
+    -webkit-mask-image:
+      radial-gradient(135% 100% at 50% 4%, #000 50%, transparent 100%),
+      radial-gradient(22% 15% at 20% 26%, transparent 0 38%, #000 72%),
+      radial-gradient(26% 18% at 76% 48%, transparent 0 40%, #000 74%),
+      radial-gradient(19% 14% at 90% 80%, transparent 0 38%, #000 72%),
+      radial-gradient(20% 15% at 38% 86%, transparent 0 40%, #000 74%);
+    -webkit-mask-composite:source-in;
+    mask-image:
+      radial-gradient(135% 100% at 50% 4%, #000 50%, transparent 100%),
+      radial-gradient(22% 15% at 20% 26%, transparent 0 38%, #000 72%),
+      radial-gradient(26% 18% at 76% 48%, transparent 0 40%, #000 74%),
+      radial-gradient(19% 14% at 90% 80%, transparent 0 38%, #000 72%),
+      radial-gradient(20% 15% at 38% 86%, transparent 0 40%, #000 74%);
+    mask-composite:intersect;}
+  .wrap{max-width:var(--maxw);margin-inline:auto;position:relative;z-index:1;
+    padding-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px));}
+  a{color:inherit}
+  h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.08;letter-spacing:-.015em;margin:0}
+  .em{font-family:var(--font-serif);font-style:italic;font-weight:500;color:var(--accent);letter-spacing:0}
+  p{margin:0}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface-2);padding:.08em .35em;border-radius:5px}
+
+  /* watermark logo */
+  .has-wm{position:relative;overflow:hidden}
+  .wm{position:absolute;z-index:0;pointer-events:none;color:var(--accent);opacity:.05}
+
+  /* Header */
+  header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+    background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
+  .bar{display:flex;align-items:center;gap:13px;padding-block:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:1.1rem;letter-spacing:-.02em}
+  .brand svg{display:block;color:var(--accent)}
+  .bar .spacer{flex:1}
+  .ghost{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:38px;height:38px;border-radius:999px;cursor:pointer;font-size:.95rem;display:grid;place-items:center;transition:border-color .2s}
+  .ghost:hover{border-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 20px;font-family:var(--font-display);font-weight:600;font-size:.94rem;text-decoration:none;border:1px solid transparent;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 0 var(--accent-strong)}
+  .btn.primary:hover{background:var(--accent-strong);transform:translateY(-1px)}
+  .btn.outline{background:var(--surface);border-color:var(--line);color:var(--fg)}
+  .btn.outline:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .bar .btn{padding:8px 16px}
+  @media (max-width:640px){.bar .btn.header-cta{display:none}}
+
+  /* Hero */
+  .hero-band{background:
+    radial-gradient(90% 70% at 50% -10%, color-mix(in srgb,var(--accent) 16%,transparent), transparent 70%),
+    var(--surface);
+    border-bottom:1px solid var(--line)}
+  .hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem);padding-bottom:2.6rem}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:500;font-size:.8rem;letter-spacing:.01em;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+  .badge b{color:var(--accent);font-weight:700}
+  .hero h1{font-size:clamp(2.1rem,6vw,3.5rem);font-weight:700;margin:1.1rem 0 0}
+  .hero .lead{font-size:clamp(1rem,2.2vw,1.18rem);color:var(--muted);max-width:42ch;margin-top:1.1rem}
+  .hero .cta{display:flex;flex-wrap:wrap;gap:11px;margin-top:1.7rem}
+  .assure{display:flex;flex-wrap:wrap;gap:7px 20px;margin-top:1.8rem;font-size:.86rem;color:var(--muted)}
+  .assure span{display:inline-flex;align-items:center;gap:7px}
+  .assure svg{color:var(--good);flex:none}
+  html.js .hero .badge,html.js .hero h1,html.js .hero .lead,html.js .hero .cta,html.js .hero .assure{animation:rise .6s both}
+  html.js .hero h1{animation-delay:.05s}html.js .hero .lead{animation-delay:.12s}html.js .hero .cta{animation-delay:.19s}html.js .hero .assure{animation-delay:.26s}
+  @keyframes rise{from{transform:translateY(12px);opacity:.4}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){html.js .hero *{animation:none!important}}
+
+  section{padding-block:clamp(2.3rem,5.5vw,3.6rem)}
+  .eyebrow{font-family:var(--font-display);font-weight:600;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:.8rem}
+  h2{font-size:clamp(1.5rem,3.7vw,2.2rem);font-weight:700}
+  .section-lead{color:var(--muted);font-size:1rem;max-width:62ch;margin-top:.9rem}
+
+  .band{background:var(--surface);border-block:1px solid var(--line)}
+  .problem p.big{font-size:clamp(1.2rem,2.9vw,1.75rem);font-family:var(--font-display);font-weight:500;line-height:1.26;letter-spacing:-.01em;max-width:24ch}
+  .problem .turn{margin-top:1.3rem;color:var(--muted);font-size:1.02rem;max-width:58ch}
+  .problem .turn b{color:var(--fg);font-weight:600}
+
+  figure.flow{margin:2rem 0 0}
+  figure.flow svg{width:100%;height:auto;color:var(--fg)}
+  figure.flow figcaption{color:var(--muted);font-size:.86rem;margin-top:.8rem;text-align:center}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin-top:1.9rem}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:19px;min-width:0;transition:transform .2s,border-color .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 30px -18px color-mix(in srgb,var(--accent) 60%,transparent)}
+  .card h3{font-size:1.08rem;font-weight:600;margin-bottom:.45rem}
+  .card p{color:var(--muted);font-size:.93rem}
+  .card .k{font-family:var(--font-display);font-weight:600;color:var(--accent);font-size:.76rem;letter-spacing:.06em;text-transform:uppercase}
+
+  .agents{display:flex;flex-wrap:wrap;gap:9px;margin-top:1.5rem}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 15px;font-family:var(--font-display);font-weight:500;font-size:.88rem;transition:border-color .2s}
+  .chip:hover{border-color:var(--accent)}
+  .chip b{color:var(--accent)}
+
+  .editions{margin-top:1.9rem;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
+  thead th{font-family:var(--font-display);text-align:center;padding:16px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  thead th.feat{text-align:left}
+  thead th .ed{font-weight:700;font-size:1rem}
+  thead th .ed.ent{color:var(--accent)}
+  thead th small{display:block;color:var(--muted);font-weight:500;font-size:.75rem;margin-top:2px}
+  tbody td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+  tbody td.feat{text-align:left;color:var(--fg)}
+  tbody td.feat small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+  tbody tr:last-child td{border-bottom:0}
+  .editions tr.group td{font-family:var(--font-display);text-align:left;font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--surface-2);padding:13px 12px 8px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:999px;background:var(--accent)}
+  .dot.on{background:var(--good)}
+  .dash{color:var(--muted)}
+  .tag{font-size:.7rem;color:var(--muted);font-style:italic}
+  @media (max-width:560px){thead th,tbody td{padding:10px 7px;font-size:.82rem}.tag{display:none}}
+
+  .ent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;margin-top:1.9rem}
+  .ent-card{border:1px solid var(--line);border-radius:14px;padding:21px;background:var(--surface);min-width:0;transition:transform .2s,border-color .2s}
+  .ent-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .ent-card h3{font-size:1.1rem;font-weight:600;margin-bottom:.5rem}
+  .ent-card p{color:var(--muted);font-size:.93rem}
+  .pull{border-left:3px solid var(--accent);padding:13px 17px;margin-top:1.9rem;background:var(--surface);border-radius:0 10px 10px 0}
+  .pull p{font-family:var(--font-display);font-weight:500;font-size:1.02rem;line-height:1.4}
+
+  .honest .lead-q{font-family:var(--font-serif);font-style:italic;font-size:clamp(1.25rem,3vw,1.6rem);color:var(--fg);max-width:34ch}
+
+  .install-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:15px;margin-top:1.8rem}
+  pre{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:13px 15px;overflow-x:auto;font-size:.82rem;line-height:1.65;margin:.7rem 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--fg)}
+  pre .c{color:var(--muted)}
+  pre code{background:none;padding:0}
+
+  footer{border-top:1px solid var(--line);background:var(--surface);padding-block:2rem;color:var(--muted);font-size:.86rem}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  footer .cols{display:flex;flex-wrap:wrap;gap:9px 24px;align-items:center}
+  footer .spacer{flex:1}
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <span class="brand">
+      <img src="logo-icon-animated.svg" width="28" height="28" alt="" aria-hidden="true" style="border-radius:7px;vertical-align:-7px">
+      TollWire
+    </span>
+    <span class="spacer"></span>
+    <button class="ghost" id="theme" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button>
+    <a class="btn primary header-cta" href="https://github.com/TollWire/tollwire" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<div class="band hero-band has-wm">
+  <svg class="wm" width="360" viewBox="0 0 26 18" fill="none" aria-hidden="true" style="right:-30px;bottom:-40px;transform:rotate(-6deg)"><path d="M2 9h5M11 2v14M15 6.5h.01M18 9h.01M21 11.5h.01M24 9h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <div class="wrap hero">
+    <span class="badge"><b>1.0.0</b> · signed releases</span>
+    <h1>Rules checked <span class="em">before</span><br>the agent acts.</h1>
+    <p class="lead">Your AI coding agent runs with your privileges. TollWire decides what it may do — and proves what it did.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/TollWire/tollwire" target="_blank" rel="noopener">GitHub repository</a>
+      <a class="btn outline" href="#install">Quick start</a>
+    </div>
+    <div class="assure">
+      <span><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>No network requests of its own</span>
+      <span><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Fail-closed if the checkpoint can't run</span>
+      <span><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Every decision in a tamper-evident log</span>
+    </div>
+  </div>
+</div>
+
+<section class="problem reveal">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <p class="big">You gave an AI agent the keys to your codebase. It writes any file, runs any command, pulls any dependency — with your rights.</p>
+    <p class="turn">Most of the time it does what you meant. But one wrong step — a write to a Git hook, a <code>curl | sh</code>, a package nobody vetted — has already happened. There is no undo. And then the harder question: <b>what did the agent actually do?</b> You scroll a chat log and hope. You can't prove what ran, what was stopped, who approved what. The agent was powerful. It was never accountable.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow">The solution</div>
+    <h2>A checkpoint in front of every action — and a record behind it.</h2>
+    <p class="section-lead">Before a tool call runs, TollWire reads it. Allowed work flows through, untouched. A move that breaks your rules is stopped before it happens, with a clear reason. Every decision — allowed or blocked — is written to a hash-chained log you can hand to an auditor. It runs locally. No agent gets a veto over the checkpoint.</p>
+    <figure class="flow">
+      <svg viewBox="0 0 900 260" role="img" aria-label="An agent's request to write, run or install passes through the TollWire checkpoint before it runs: within the rules it flows through, breaking a rule it is stopped, and every decision is written to a tamper-evident record.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+          <marker id="arA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+        </defs>
+        <rect x="18" y="86" width="190" height="88" rx="14" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.5"/>
+        <text x="113" y="120" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="16" fill="currentColor">AI agent</text>
+        <text x="113" y="144" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="var(--muted)">write · run · install</text>
+        <rect x="355" y="78" width="190" height="104" rx="14" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"/>
+        <text x="450" y="124" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="16" fill="var(--accent)">TollWire</text>
+        <text x="450" y="146" text-anchor="middle" font-family="Inter,sans-serif" font-size="12.5" fill="var(--muted)">checkpoint — before it runs</text>
+        <rect x="700" y="20" width="182" height="66" rx="12" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.5"/>
+        <text x="791" y="48" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="15" fill="var(--good)">flows through</text>
+        <text x="791" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="var(--muted)">within your rules</text>
+        <rect x="700" y="100" width="182" height="66" rx="12" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.5"/>
+        <text x="791" y="128" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="15" fill="var(--stop)">stopped</text>
+        <text x="791" y="148" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="var(--muted)">with a reason</text>
+        <rect x="700" y="188" width="182" height="60" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="791" y="214" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="14" fill="currentColor">tamper-evident</text>
+        <text x="791" y="233" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="var(--muted)">hash-chained record</text>
+        <line x1="208" y1="130" x2="350" y2="130" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="545" y1="110" x2="695" y2="60" stroke="var(--good)" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="545" y1="133" x2="695" y2="133" stroke="var(--stop)" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="545" y1="156" x2="695" y2="212" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arA)"/>
+        <text x="610" y="150" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" fill="var(--muted)">every decision</text>
+      </svg>
+      <figcaption>Allowed work is never in the way. The dangerous move simply doesn't happen — and nothing is off the record. <a href="architecture.html">Open the interactive architecture &rarr;</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band has-wm reveal">
+  <svg class="wm" width="300" viewBox="0 0 26 18" fill="none" aria-hidden="true" style="left:-24px;top:-30px;transform:rotate(8deg)"><path d="M2 9h5M11 2v14M15 6.5h.01M18 9h.01M21 11.5h.01M24 9h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <div class="wrap">
+    <div class="eyebrow">What changes, day one</div>
+    <h2>Fast agent. Real control. Full proof.</h2>
+    <div class="grid">
+      <div class="card"><div class="k">Blocked</div><h3>The dangerous move doesn't happen</h3><p>A write to a Git hook, a command outside the project, an install of something unvetted — stopped before execution, with the rule and the fix shown.</p></div>
+      <div class="card"><div class="k">Frictionless</div><h3>Good work is never in your way</h3><p>Allowed calls run exactly as before. No prompts, no friction.</p></div>
+      <div class="card"><div class="k">Held back</div><h3>A poisoned session can't exfiltrate</h3><p>When a poisoned file or web page steers the agent, TollWire holds that session back from exfiltration until a human clears it.</p></div>
+      <div class="card"><div class="k">On the record</div><h3>Nothing is off the record</h3><p>Every decision is logged, chained and verifiable. When someone asks what happened, you show them.</p></div>
+    </div>
+    <div style="margin-top:2.2rem">
+      <div class="eyebrow">One policy, every agent</div>
+      <p class="section-lead">The same rules decide for every supported agent, and a status command tells you, per agent, whether protection is live.</p>
+      <div class="agents">
+        <span class="chip"><b>·</b> Claude Code</span>
+        <span class="chip"><b>·</b> OpenAI Codex CLI</span>
+        <span class="chip"><b>·</b> GitHub Copilot CLI</span>
+        <span class="chip"><b>·</b> xAI Grok</span>
+        <span class="chip"><b>·</b> Cursor</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="editions" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow">Every function, both editions</div>
+    <h2>Local guardrail, or control for the whole team.</h2>
+    <p class="section-lead">Community gives one developer the checkpoint and the evidence log, free and local. Enterprise gives an organization a policy nobody on the machine can switch off, one brake across every agent, your SIEM in the loop, and isolation around the agent itself.</p>
+    <div class="editions">
+      <table>
+        <thead><tr>
+          <th class="feat"></th>
+          <th><span class="ed">Community</span><small>free · local</small></th>
+          <th><span class="ed ent">Enterprise</span><small>team · organization</small></th>
+        </tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="3">The checkpoint</td></tr>
+          <tr><td class="feat">Pre-execution policy checkpoint <small>file writes, shell commands, new dependencies</small></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Protected-path enforcement</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Command &amp; dependency allowlist</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Credential-read &amp; out-of-project guard</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Fail-closed on checkpoint or policy failure</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Prompt-injection session hold <small>enforce &amp; observe modes</small></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Policy-check tools over MCP</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr class="group"><td colspan="3">Evidence &amp; audit</td></tr>
+          <tr><td class="feat">Tamper-evident hash-chained decision log</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">External anchoring <small>detects a full-log rewrite</small></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Evidence report export</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">ISO 27001 / NIS2 control mapping <small>draft</small></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Secret, symlink &amp; hard-link refusal</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr class="group"><td colspan="3">Every agent</td></tr>
+          <tr><td class="feat">One policy across Claude Code, Codex, Copilot, Grok, Cursor</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Per-agent protection status <small>enforced / degraded / unprotected / not installed</small></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Per-agent bypass detection</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Cross-agent event attribution</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr class="group"><td colspan="3">Monitoring &amp; platforms</td></tr>
+          <tr><td class="feat">Local monitor — user view</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Monitor — admin view</td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td class="feat">Linux</td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Windows &amp; macOS <small>step one</small></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr><td class="feat">Optional second evaluation instance <small>off by default</small></td><td><span class="dot on"></span></td><td><span class="dot on"></span></td></tr>
+          <tr class="group"><td colspan="3">Enterprise control</td></tr>
+          <tr><td class="feat">Central policy, root-owned <small>users and agents cannot change it</small></td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td class="feat">Admin locks + global emergency stop</td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td class="feat">SIEM forwarding <small>pluggable: webhook, Splunk, Wazuh — ready rule pack + indexer</small></td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td class="feat">Signed license, verified offline <small>keygen · sign · verify · apply</small></td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td class="feat">Signed policy bundles</td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td class="feat">Heartbeat</td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td class="feat">Root-owned Linux installer</td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr class="group"><td colspan="3">Isolation &amp; fleet</td></tr>
+          <tr><td class="feat">Sandbox isolation <small>rootless containers + egress proxy, standard / strict</small></td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td class="feat">Sandbox requirement enforced by policy</td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td class="feat">Fleet policy across machines</td><td><span class="dash">—</span></td><td><span class="dot"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-lead" style="margin-top:1.3rem">Enterprise is commercial and delivered on request. Teams can start with a free, time-limited proof-of-concept before a paid agreement.</p>
+  </div>
+</section>
+
+<section class="band has-wm reveal">
+  <svg class="wm" width="320" viewBox="0 0 26 18" fill="none" aria-hidden="true" style="right:-26px;bottom:-34px;transform:rotate(-7deg)"><path d="M2 9h5M11 2v14M15 6.5h.01M18 9h.01M21 11.5h.01M24 9h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <div class="wrap">
+    <div class="eyebrow">Enterprise, in full</div>
+    <h2>Control that survives the room full of agents.</h2>
+    <div class="ent-grid">
+      <div class="ent-card"><h3>A policy the machine obeys — not the agent</h3><p>The policy is root-owned and the runtime is fixed. A developer or an agent on that machine cannot edit it, disable it, or route around it. The checkpoint is the floor, not a suggestion.</p></div>
+      <div class="ent-card"><h3>One brake for everything</h3><p>Lock a single tool, a single user, or hit the global emergency stop — every agent on the machine is held at once. Each lock carries a reason, expires on its own, and is lifted from the terminal.</p></div>
+      <div class="ent-card"><h3>Your SIEM sees it live</h3><p>The decision log is forwarded to your SIEM with a ready-made rule pack. Blocks, denials and administrative actions show up as alerts where your security team already watches.</p></div>
+      <div class="ent-card"><h3>A license that can never weaken you</h3><p>Signed and verified offline. If a license lapses, the paid add-ons switch off cleanly and say so — but the protection stays on, fail-closed. An expiry can cost you features. It can never cost you security.</p></div>
+    </div>
+    <div class="pull"><p>The guardrail never depends on the license. That is the one promise underneath everything else.</p></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <div class="eyebrow">Built to be trusted</div>
+    <h2>Every claim here, you can verify yourself.</h2>
+    <div class="grid">
+      <div class="card"><h3>Fail-closed by default</h3><p>If the checkpoint can't run for a checked tool, the action is blocked — not waved through.</p></div>
+      <div class="card"><h3>No network of its own</h3><p>The plugin code makes no network requests. What runs locally stays local unless you send it.</p></div>
+      <div class="card"><h3>Signed, verifiable releases</h3><p>Releases are signed and carry a SHA-256 manifest. Verify any archive before you unpack it.</p></div>
+      <div class="card"><h3>Tamper-evident by construction</h3><p>Every decision is hash-chained; an external anchor catches a rewrite up to the last anchor.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band honest has-wm reveal">
+  <svg class="wm" width="300" viewBox="0 0 26 18" fill="none" aria-hidden="true" style="left:-22px;bottom:-30px;transform:rotate(6deg)"><path d="M2 9h5M11 2v14M15 6.5h.01M18 9h.01M21 11.5h.01M24 9h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <div class="wrap">
+    <div class="eyebrow">Where we are honest with you</div>
+    <p class="lead-q">A product that hides its limits is the one you cannot trust.</p>
+    <div class="grid" style="margin-top:1.6rem">
+      <div class="card"><h3>Defense in depth, not a boundary</h3><p>The checkpoint is not a sandbox. For untrusted code, run the agent in real isolation; TollWire adds control and an audit trail over that boundary.</p></div>
+      <div class="card"><h3>Heuristic command checks</h3><p>Script files, module runners, <code>make</code>, <code>npm run</code> and programs that write files themselves are not analyzed and are allowed.</p></div>
+      <div class="card"><h3>Detects tampering, doesn't prevent it</h3><p>Whoever can rewrite the whole log can forge a fresh chain. External anchors catch this up to the last anchor.</p></div>
+      <div class="card"><h3>A draft control mapping</h3><p>The ISO/IEC 27001 and NIS2 mapping helps your own evidence. It is not audited and not a proof of conformity.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="reveal">
+  <div class="wrap">
+    <div class="eyebrow">Install</div>
+    <h2>Pick one path. Pin to a version.</h2>
+    <div class="install-grid">
+      <div class="card">
+        <h3>Community — plugin marketplace</h3>
+        <pre><span class="c"># in your agent</span>
+/plugin marketplace add TollWire/tollwire
+/plugin install tollwire-guardrail@tollwire
+/plugin install tollwire-evidence@tollwire</pre>
+      </div>
+      <div class="card">
+        <h3>Community — evidence server (npm)</h3>
+        <pre>claude mcp add --scope user \
+  --transport stdio tollwire-evidence \
+  -- npx -y @tollwire/evidence-mcp</pre>
+        <p style="color:var(--muted);font-size:.9rem;margin-top:.7rem">Needs Node.js 22.12+ and a coding agent with plugin/MCP support.</p>
+      </div>
+      <div class="card">
+        <h3>Enterprise (Linux)</h3>
+        <pre><span class="c"># dry run first — changes nothing</span>
+sh install/linux/setup.sh --dry-run
+sh install/linux/setup.sh</pre>
+        <p style="color:var(--muted);font-size:.9rem;margin-top:.7rem">A verified archive, delivered on request. No <code>curl | sh</code>; verify against <code>SHA256SUMS</code> before unpacking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap cols">
+    <span class="brand" style="font-size:.95rem">
+      <img src="logo-icon-animated.svg" width="22" height="22" alt="" aria-hidden="true" style="border-radius:6px;vertical-align:-6px">
+      TollWire
+    </span>
+    <span class="spacer"></span>
+    <a href="architecture.html">Architecture</a>
+    <a href="https://github.com/TollWire/tollwire" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/TollWire/tollwire/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+    <a href="https://github.com/TollWire/tollwire/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+  </div>
+  <div class="wrap" style="margin-top:.9rem">
+    <p>Enterprise 1.0.0 · Licence terms: see <a href="https://github.com/TollWire/tollwire/blob/main/LEGAL.md" target="_blank" rel="noopener">LEGAL.md</a>.</p>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.className += " js";
+  (function(){
+    var root=document.documentElement, btn=document.getElementById("theme");
+    function cur(){var t=null;try{t=localStorage.getItem("tw-theme")}catch(e){}if(t)return t;return window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}
+    function apply(t){root.setAttribute("data-theme",t);btn.textContent=t==="dark"?"☀":"☾";}
+    apply(cur());
+    btn.addEventListener("click",function(){var next=root.getAttribute("data-theme")==="dark"?"light":"dark";apply(next);try{localStorage.setItem("tw-theme",next)}catch(e){}});
+    document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(e){var el=document.querySelector(a.getAttribute("href"));if(el){e.preventDefault();el.scrollIntoView({behavior:"smooth",block:"start"})}});});
+    var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var items=document.querySelectorAll(".reveal");
+    if(rm||!("IntersectionObserver" in window)){items.forEach(function(el){el.classList.add("in")});return;}
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{rootMargin:"0px 0px -10% 0px"});
+    items.forEach(function(el){io.observe(el)});
+  })();
+</script>
+
+</body>
+</html>
