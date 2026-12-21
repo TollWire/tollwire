@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="assets/logo-animated.svg" alt="TollWire: the agent-control emblem cycling through its three states — agent control active (cyan), human approval required (amber), execution blocked (red) — beside the TollWire wordmark." width="720">
+</p>
 # TollWire
 
 [![npm: @tollwire/guardrail-plugin](https://img.shields.io/npm/v/@tollwire/guardrail-plugin?label=%40tollwire%2Fguardrail-plugin)](https://www.npmjs.com/package/@tollwire/guardrail-plugin)
@@ -5,9 +8,7 @@
 
 TollWire adds a policy enforcement layer to AI coding agents: it checks file writes, shell commands and new dependencies before they run, blocks detected violations, and keeps a tamper-evident log of reported changes, scans and approvals that you can use as evidence in audits. The code runs locally.
 
-<p align="center">
-  <img src="assets/logo-animated.svg" alt="TollWire: the agent-control emblem cycling through its three states — agent control active (cyan), human approval required (amber), execution blocked (red) — beside the TollWire wordmark." width="520">
-</p>
+
 
 Free for non-commercial use — see [LICENSE](LICENSE). Everything runs on your machine — the community plugins make no network requests of their own.
 
