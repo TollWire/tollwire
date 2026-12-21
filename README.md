@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo-animated.svg" alt="TollWire: the agent-control emblem cycling through its three states — agent control active (cyan), human approval required (amber), execution blocked (red) — beside the TollWire wordmark." width="720">
+  <img src="assets/logo-animated.svg" alt="TollWire: the agent-control emblem cycling through its three states — agent control active (cyan), human approval required (amber), execution blocked (red) — beside the TollWire wordmark." width="780">
 </p>
 # TollWire
 
